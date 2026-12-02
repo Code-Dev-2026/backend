@@ -1,15 +1,26 @@
 {
   "moduleFileExtensions": ["js", "json", "ts"],
-  "rootDir": ".",
+  "rootDir": "..",
+  "roots": ["<rootDir>/test", "<rootDir>/src"],
   "testEnvironment": "node",
   "testRegex": ".e2e-spec.ts$",
   "transform": {
     "^.+\\.(t|j)s$": "ts-jest"
   },
   "moduleNameMapper": {
-    "^@common/(.*)$": "<rootDir>/../src/common/$1",
-    "^@config/(.*)$": "<rootDir>/../src/config/$1",
-    "^@modules/(.*)$": "<rootDir>/../src/modules/$1"
-  }
+    "^@common/(.*)$": "<rootDir>/src/common/$1",
+    "^@config/(.*)$": "<rootDir>/src/config/$1",
+    "^@modules/(.*)$": "<rootDir>/src/modules/$1"
+  },
+  "collectCoverageFrom": [
+    "src/**/*.(t|j)s",
+    "!src/main.ts",
+    "!src/**/*.module.ts",
+    "!src/**/index.ts",
+    "!src/**/dto/**",
+    "!src/**/*.spec.ts"
+  ],
+  "coverageDirectory": "<rootDir>/coverage/e2e",
+  "coverageReporters": ["text", "text-summary", "lcov", "clover", "json-summary"]
 }
 

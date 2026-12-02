@@ -12,11 +12,12 @@ export interface AuditRecordPayload {
 }
 
 /**
- * Puerto de Dominio: Bitácora Forense Inmutable WORM (ADR-002)
+ * Puerto de Dominio: Bitácora Forense Inmutable WORM (ADR-002, Issue #17).
+ * Solo escritura: la verificación de la cadena es responsabilidad de
+ * `AuditChainVerifier` y la emisión de evidencia de `ForensicEvidenceService`.
  */
 export interface IAuditLedgerPort {
   recordAudit(
     payload: AuditRecordPayload,
   ): Promise<{ id_auditoria: string; hash_actual: string }>;
-  verifyChainIntegrity(tabla: string): Promise<boolean>;
 }

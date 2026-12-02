@@ -298,6 +298,7 @@ npm run start:dev
   - [Bitácora forense encadenada SHA-256 y constancias periciales](docs/modules/forensic-audit.md)
   - [Facturación, cartera y pagos con inmunidad operativa](docs/modules/billing.md)
   - [Row-Level Security y hardening ASVS L2](docs/modules/security-rls-hardening.md)
+  - [Suite integral de invariantes de negocio y pruebas E2E](docs/modules/e2e-invariants-testing.md)
 - **Gobernanza y flujo de trabajo:**
   - Política de seguridad: [SECURITY.md](SECURITY.md)
   - Guía de contribución: [CONTRIBUTING.md](CONTRIBUTING.md)

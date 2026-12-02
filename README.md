@@ -97,6 +97,9 @@ La validación al arranque se ejecuta con Joi en `src/config/env.validation.ts`.
 | `REALTIME_USE_POSTGRES` | Sí | `false` | Activa `PostgresGuardianLinkRepository` (parentesco `acudiente` ⋈ `estudiante_acudiente`) en `RealtimeModule` (`true`/`false`) |
 | `NOTIFICATIONS_USE_POSTGRES` | Sí | `false` | Activa `PostgresNotificationRepository` (`notificacion` ⋈ `tipo_notificacion`) y el directorio de acudientes en `NotificationsModule` (`true`/`false`) |
 | `OFFLINE_USE_POSTGRES` | Sí | `false` | Activa `PostgresSyncOperationRepository` (`sync_operation`) y `PostgresDeviceRegistry` (`dispositivo`) en `OfflineModule` (`true`/`false`) |
+| `BILLING_USE_POSTGRES` | Sí | `false` | Activa `PostgresBillingRepository` sobre `billing.*` (`Issue #18`) |
+| `BILLING_DB_USER` / `BILLING_DB_PASSWORD` | Sí | `app_user_billing` / *(vacío)* | Rol dedicado del esquema `billing` (pool separado del rol operativo) |
+| `BILLING_SUSPENSION_DAYS` | Sí | `90` | Días de mora para que la cartera pase a `SUSPENDIDO` (nunca suspende el servicio de ruta) |
 | `TELEMETRY_BATCH_SIZE` | Sí | `100` | Tamaño máximo de lote para inserción batch en `registro_gps` (`1`–`5000`) |
 | `TELEMETRY_BATCH_FLUSH_MS` | Sí | `100` | Ventana máxima de vaciado del buffer de telemetría en ms (`10`–`10000`) |
 | `TELEMETRY_MAX_ACCURACY_METERS` | Sí | `30` | Umbral máximo de precisión GPS aceptado en metros (lecturas mayores se descartan) |
@@ -235,7 +238,7 @@ npm run start:dev
 │   │   ├── guards/                       # RolesGuard, MfaGuard
 │   │   ├── interceptors/                 # LoggingInterceptor, TransformInterceptor
 │   │   ├── pipes/                        # ParseUUIDv7Pipe
-│   │   ├── ports/                        # 8 puertos hexagonales (IRepository, ICryptoVaultPort, etc.)
+│   │   ├── ports/                        # 7 puertos hexagonales (IRepository, ICryptoVaultPort, etc.)
 │   │   ├── security/                     # pii-sanitizer, SanitizingLogger
 │   │   └── utils/                        # Generador uuidv7() RFC 9562
 │   └── modules/
@@ -256,7 +259,7 @@ npm run start:dev
 │       ├── notifications/                # Issue #15: Despachador en tiempo real (cola, persistencia en notificacion, reintentos y ack)
 │       ├── offline/                      # Issue #16: POST /sync/offline idempotente (sync_operation, orden cronológico, ±24 h)
 │       ├── audit/                        # Bitácora forense en memoria / puerto IAuditLedgerPort
-│       └── billing-isolation/            # Base Sprint 4 (fuera de alcance)
+│       └── billing/                      # Issue #18: Facturación, cartera y pagos aislados (inmunidad operativa RN-01)
 └── test/                                 # Pruebas E2E (app.e2e-spec.ts, auth.e2e-spec.ts)
 ```
 
@@ -285,6 +288,7 @@ npm run start:dev
   - [Pasarela WebSocket de seguimiento en vivo y aislamiento familiar](docs/modules/realtime-tracking.md)
   - [Despachador de notificaciones y eventos en tiempo real](docs/modules/notifications-realtime.md)
   - [Sincronización offline idempotente para monitoras](docs/modules/offline-sync.md)
+  - [Facturación, cartera y pagos con inmunidad operativa](docs/modules/billing.md)
 - **Gobernanza y flujo de trabajo:**
   - Política de seguridad: [SECURITY.md](SECURITY.md)
   - Guía de contribución: [CONTRIBUTING.md](CONTRIBUTING.md)

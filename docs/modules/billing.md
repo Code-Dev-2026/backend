@@ -58,7 +58,7 @@ Una factura está abierta si no está `ANULADA` y tiene saldo. `saldo_pendiente`
 - Pagos: `SELECT … FOR UPDATE` sobre la factura. Dos pagos simultáneos que juntos exceden el saldo no pasan los dos.
 - Facturas: dos emisiones simultáneas del mismo periodo crean una sola fila. Las protegen el índice parcial `uq_factura_cartera_periodo_vigente` y `ON CONFLICT DO NOTHING`.
 
-**Trazabilidad:** abrir cartera, emitir factura y registrar pago quedan en la bitácora forense (`#17`) con identificadores y estados, **sin montos**. La bitácora la lee el rol de la API general, y los valores financieros no deben salir del esquema `billing`.
+**Trazabilidad:** abrir cartera, emitir factura y registrar pago quedan en la bitácora forense (`AuditService`) con identificadores y estados, **sin montos**. La bitácora la lee el rol de la API general, y los valores financieros no deben salir del esquema `billing`.
 
 ---
 

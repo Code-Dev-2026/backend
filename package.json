@@ -29,6 +29,7 @@
     "@nestjs/platform-socket.io": "^10.4.22",
     "@nestjs/swagger": "^7.4.2",
     "@nestjs/terminus": "^10.2.3",
+    "@nestjs/throttler": "6.4.0",
     "@nestjs/websockets": "^10.4.22",
     "argon2": "^0.45.2",
     "bcryptjs": "^3.0.3",

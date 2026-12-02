@@ -1,3 +1,5 @@
+// Debe ir primero: fija el entorno antes de que se importe AppModule.
+import "./swagger-examples.env";
 import * as fs from "fs";
 import * as path from "path";
 import { INestApplication, ValidationPipe } from "@nestjs/common";
@@ -41,11 +43,6 @@ describe("Ejemplos de Swagger (Try it out → Execute)", () => {
   const otpCodes: string[] = [];
 
   beforeAll(async () => {
-    process.env.DEV_SEED_DATA = "true";
-    process.env.DEV_SEED_USER_EMAIL ??= "demo@sanbenito.edu.co";
-    process.env.DEV_SEED_USER_PASSWORD ??= "ContrasenaSegura2026";
-    process.env.DEV_SEED_USER_ROLE ??= "COORDINADORA_CONVIVENCIA";
-
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(MailerService)
       .useValue({

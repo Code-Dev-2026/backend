@@ -1,3 +1,4 @@
+import { runAsSystem } from "@common/database/request-context";
 import * as fs from "fs";
 import {
   Inject,
@@ -167,7 +168,8 @@ export class MqttTelemetrySubscriber implements OnModuleInit, OnModuleDestroy {
     });
 
     this.client.on("message", (topic: string, payload: Buffer) => {
-      void this.handleIncomingMessage(topic, payload);
+      // Ingesta IoT: proceso interno sin usuario humano (contexto SISTEMA para RLS).
+      void runAsSystem(() => this.handleIncomingMessage(topic, payload));
     });
   }
 

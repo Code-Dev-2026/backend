@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 import { AttendanceModule } from "../attendance/attendance.module";
 import { AuthModule } from "../auth/auth.module";
+import { BillingModule } from "../billing/billing.module";
 import { CustodyModule } from "../custody/custody.module";
 import { OfflineModule } from "../offline/offline.module";
 import { PassengersModule } from "../passengers/passengers.module";
@@ -19,6 +20,7 @@ import { DevDataSeeder } from "./dev-data.seeder";
     AttendanceModule,
     PassengersModule,
     OfflineModule,
+    BillingModule,
   ],
   providers: [DemoScenario, DevDataSeeder],
   exports: [DemoScenario],

@@ -19,6 +19,7 @@ import { DisembarkUseCase } from "../attendance/disembark.use-case";
 import { InMemoryAttendanceRepository } from "../attendance/infrastructure/in-memory-attendance.repository";
 import { IUserRepository, USER_REPOSITORY } from "../auth/domain/user.repository";
 import { UsersService } from "../auth/users.service";
+import { BillingService } from "../billing/billing.service";
 import { CUSTODY_REPOSITORY } from "../custody/domain/custody-repository.port";
 import { FsmCustodyState, TripDirection } from "../custody/domain/custody.types";
 import { InMemoryCustodyRepository } from "../custody/infrastructure/in-memory-custody.repository";
@@ -107,6 +108,7 @@ export class DevDataSeeder implements OnApplicationBootstrap {
     @Optional() @Inject(ATTENDANCE_REPOSITORY) private readonly attendanceRepo?: unknown,
     @Optional() @Inject(OCCASIONAL_PASSENGER_REPOSITORY) private readonly passengerRepo?: unknown,
     @Optional() @Inject(DEVICE_REGISTRY) private readonly deviceRegistry?: unknown,
+    @Optional() private readonly billing?: BillingService,
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
@@ -124,6 +126,7 @@ export class DevDataSeeder implements OnApplicationBootstrap {
     await this.step("pasajeros ocasionales", () => this.seedOccasional());
     await this.step("alerta judicial", () => this.seedJudicialAlert());
     await this.step("dispositivo offline", () => this.seedDevice());
+    await this.step("cartera y facturación", () => this.seedBilling());
 
     this.logger.warn(`Datos de prueba (solo desarrollo): ${this.summary.join(", ")}.`);
   }
@@ -492,6 +495,29 @@ export class DevDataSeeder implements OnApplicationBootstrap {
       activo: true,
     });
     this.summary.push("dispositivo móvil de la monitora");
+  }
+
+  /**
+   * Cartera del estudiante 1 con la factura de enero de 2027 pendiente
+   * (para registrar pagos). El estudiante 2 queda sin cartera para probar
+   * `POST /billing/carteras`.
+   */
+  private async seedBilling(): Promise<void> {
+    if (!this.billing) return;
+    const [acudiente] = await this.userIdsWithRole(RoleEnum.ACUDIENTE, ["acudiente"]);
+    if (acudiente) this.scenario.link(DEMO_IDS.ACUDIENTE_TITULAR, acudiente);
+    const titular = this.scenario.resolve(DEMO_IDS.ACUDIENTE_TITULAR);
+    await this.billing.abrirCartera(this.scenario.resolve(DEMO_IDS.ESTUDIANTE_1), titular);
+    const { factura } = await this.billing.emitirFactura({
+      id_estudiante: this.scenario.resolve(DEMO_IDS.ESTUDIANTE_1),
+      periodo_mes: 1,
+      periodo_anio: 2027,
+      subtotal: 350000,
+      descuento: 0,
+      fecha_vencimiento: "2027-02-10",
+    });
+    this.scenario.link(DEMO_IDS.FACTURA, factura.id_factura);
+    this.summary.push("1 cartera con factura pendiente");
   }
 
   // ------------------------------------------------------------------- util

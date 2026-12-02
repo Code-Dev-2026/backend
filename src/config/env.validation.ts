@@ -10,6 +10,16 @@ export const envValidationSchema = Joi.object({
     "http://localhost:3000,http://localhost:5173",
   ),
 
+  // Hardening HTTP y rate limiting (Issue #19)
+  TRUST_PROXY: Joi.number().integer().min(0).max(10).default(0),
+  HTTP_BODY_LIMIT: Joi.string()
+    .pattern(/^\d+(kb|mb)$/)
+    .default("100kb"),
+  RATE_LIMIT_TTL_MS: Joi.number().integer().min(1000).default(60000),
+  RATE_LIMIT_MAX: Joi.number().integer().min(1).default(120),
+  AUTH_RATE_LIMIT_MAX: Joi.number().integer().min(1).default(10),
+  SWAGGER_ENABLED: Joi.string().valid("true", "false").optional(),
+
   // Configuración de Base de Datos PostgreSQL 16 + PostGIS
   DB_HOST: Joi.string().default("localhost"),
   DB_PORT: Joi.number().default(5432),
@@ -33,6 +43,11 @@ export const envValidationSchema = Joi.object({
   OFFLINE_USE_POSTGRES: Joi.string()
     .valid("true", "false")
     .default("false"),
+  // Facturación y cartera (Issue #18): rol dedicado app_user_billing
+  BILLING_USE_POSTGRES: Joi.string().valid("true", "false").default("false"),
+  BILLING_DB_USER: Joi.string().default("app_user_billing"),
+  BILLING_DB_PASSWORD: Joi.string().allow("").optional(),
+  BILLING_SUSPENSION_DAYS: Joi.number().integer().min(1).max(365).default(90),
   QR_DYNAMIC_HMAC_SECRET: Joi.string().default(
     "dev_qr_dynamic_hmac_secret_camino_seguro_2026",
   ),

@@ -1,3 +1,4 @@
+import { createContextAwarePool } from "@common/database/context-aware-pool";
 import { Injectable, OnModuleDestroy } from "@nestjs/common";
 import type { Pool, PoolConfig } from "pg";
 import { IJudicialAlertRepository } from "../domain/judicial-alert-repository.port";
@@ -77,9 +78,7 @@ export class PostgresJudicialAlertRepository
   }
 
   static fromConfig(config: PoolConfig): PostgresJudicialAlertRepository {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { Pool: PgPool } = require("pg") as typeof import("pg");
-    return new PostgresJudicialAlertRepository(new PgPool(config), true);
+    return new PostgresJudicialAlertRepository(createContextAwarePool(config), true);
   }
 
   async onModuleDestroy(): Promise<void> {

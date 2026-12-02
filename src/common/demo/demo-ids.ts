@@ -44,6 +44,10 @@ export const DEMO_IDS = {
   // Generados por los servicios al sembrar
   ALERTA_JUDICIAL: "018e38d9-3f00-7200-a000-000000000901",
   SOLICITUD_OCASIONAL: "018e38d9-3f00-7200-a000-000000000801",
+
+  // Facturación (Issue #18)
+  ACUDIENTE_TITULAR: "018e38d9-3f00-7200-a000-0000000a0001",
+  FACTURA: "018e38d9-3f00-7200-a000-0000000b0001",
 } as const;
 
 /** Códigos QR impresos en el carné (el sistema guarda solo su SHA-256). */

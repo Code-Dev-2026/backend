@@ -1,6 +1,8 @@
 import { Body, Controller, HttpCode, HttpStatus, Post } from "@nestjs/common";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
+import { Throttle } from "@nestjs/throttler";
 import { Public } from "@common/decorators/public.decorator";
+import { AUTH_THROTTLE } from "@common/security/security-hardening.module";
 import { LoginDto } from "./dto/login.dto";
 import { RefreshTokenDto } from "./dto/refresh-token.dto";
 import { VerifyOtpDto } from "./dto/verify-otp.dto";
@@ -15,8 +17,10 @@ import { VerifyOtpUseCase } from "./use-cases/verify-otp.use-case";
 /**
  * Endpoints de identidad. Son @Public porque ellos mismos validan
  * credenciales, refresh token o token provisional + OTP.
+ * Límite estricto por IP contra fuerza bruta (Issue #19).
  */
 @ApiTags("Auth")
+@Throttle({ default: AUTH_THROTTLE })
 @Controller("auth")
 export class AuthController {
   constructor(

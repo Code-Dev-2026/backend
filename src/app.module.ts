@@ -1,9 +1,14 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
+import { APP_INTERCEPTOR } from "@nestjs/core";
 import { envValidationSchema } from "@config/env.validation";
 
 // Módulo Transversal Criptográfico (ADR-002)
 import { CryptoModule } from "@common/crypto/crypto.module";
+// Identidad de la petición hacia la sesión de PostgreSQL (RLS, Issue #19)
+import { DbSessionContextInterceptor } from "@common/database/db-session-context.interceptor";
+// Rate limiting por usuario / IP (Issue #19)
+import { SecurityHardeningModule } from "@common/security/security-hardening.module";
 
 // Módulos de Dominio (Sprints 1 al 4)
 import { AuthModule } from "./modules/auth/auth.module";
@@ -22,7 +27,7 @@ import { RealtimeModule } from "./modules/realtime/realtime.module";
 import { NotificationsModule } from "./modules/notifications/notifications.module";
 import { OfflineModule } from "./modules/offline/offline.module";
 import { AuditModule } from "./modules/audit/audit.module";
-import { BillingIsolationModule } from "./modules/billing-isolation/billing-isolation.module";
+import { BillingModule } from "./modules/billing/billing.module";
 import { DevSeedModule } from "./modules/dev-seed/dev-seed.module";
 
 @Module({
@@ -37,6 +42,8 @@ import { DevSeedModule } from "./modules/dev-seed/dev-seed.module";
     CryptoModule,
     // Sprint 1
     AuthModule,
+    // Después de AuthModule: el throttler corre tras autenticar y limita por usuario.
+    SecurityHardeningModule,
     StudentsModule,
     SchoolsModule,
     TransportCompaniesModule,
@@ -55,9 +62,14 @@ import { DevSeedModule } from "./modules/dev-seed/dev-seed.module";
     // Sprint 4
     OfflineModule,
     AuditModule,
-    BillingIsolationModule,
+    BillingModule,
     // Datos de prueba (solo desarrollo, DEV_SEED_DATA=true)
     DevSeedModule,
+  ],
+  providers: [
+    // Usuario, IP, User-Agent y roles de cada petición hacia la sesión de BD
+    // (bitácora forense #17 y políticas RLS #19)
+    { provide: APP_INTERCEPTOR, useClass: DbSessionContextInterceptor },
   ],
 })
 export class AppModule {}

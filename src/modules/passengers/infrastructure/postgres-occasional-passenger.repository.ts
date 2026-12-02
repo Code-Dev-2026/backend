@@ -1,3 +1,4 @@
+import { createContextAwarePool } from "@common/database/context-aware-pool";
 import { Injectable, OnModuleDestroy } from "@nestjs/common";
 import type { Pool, PoolConfig } from "pg";
 import { FsmCustodyState } from "../../custody/domain/custody.types";
@@ -125,9 +126,7 @@ export class PostgresOccasionalPassengerRepository
   static fromConfig(
     config: PoolConfig,
   ): PostgresOccasionalPassengerRepository {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { Pool: PgPool } = require("pg") as typeof import("pg");
-    return new PostgresOccasionalPassengerRepository(new PgPool(config), true);
+    return new PostgresOccasionalPassengerRepository(createContextAwarePool(config), true);
   }
 
   async onModuleDestroy(): Promise<void> {

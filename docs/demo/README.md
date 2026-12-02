@@ -26,10 +26,11 @@ Se crea un usuario por rol. El correo se deriva del principal: `usuario+rol@domi
 | `+conductor` | CONDUCTOR |
 | `+acudiente` | ACUDIENTE |
 
-Con la cuenta principal (coordinadora) funcionan todos los ejemplos, salvo dos que exigen otro rol por diseño:
+Con la cuenta principal (coordinadora) funcionan todos los ejemplos, salvo los que exigen otro rol por diseño:
 
 - `POST /sync/offline`: solo **MONITORA**.
 - `POST /pasajeros-ocasionales/solicitar`: solo **ACUDIENTE**.
+- `/billing/*` (facturación, Issue #18): solo **ADMINISTRADOR_CARTERA** (`+cartera`).
 
 ## Escenario cargado
 
@@ -49,6 +50,7 @@ Con la cuenta principal (coordinadora) funcionan todos los ejemplos, salvo dos q
   - Una solicitud de cupo pendiente de aprobar.
 - **Alerta judicial** sobre el estudiante 4. El documento restringido es `79123456`.
 - **Dispositivo móvil de la monitora** para `POST /sync/offline`.
+- **Cartera del estudiante 1** con la factura de enero de 2027 pendiente, lista para `POST /billing/pagos`. El estudiante 2 no tiene cartera, para probar `POST /billing/carteras`.
 
 ## Importación masiva
 

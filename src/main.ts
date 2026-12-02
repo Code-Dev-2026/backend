@@ -2,17 +2,23 @@ import { NestFactory } from "@nestjs/core";
 import { ValidationPipe, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { SwaggerModule } from "@nestjs/swagger";
-import helmet from "helmet";
+import type { NestExpressApplication } from "@nestjs/platform-express";
 import { AppModule } from "./app.module";
 import { buildSwaggerDocument } from "./swagger";
 import { AllExceptionsFilter } from "@common/filters/all-exceptions.filter";
 import { LoggingInterceptor } from "@common/interceptors/logging.interceptor";
 import { TransformInterceptor } from "@common/interceptors/transform.interceptor";
 import { SanitizingLogger } from "@common/security/sanitizing-logger";
+import {
+  applyHttpHardening,
+  parseAllowedOrigins,
+} from "@common/security/http-hardening";
 
 async function bootstrap() {
   const logger = new Logger("Bootstrap");
-  const app = await NestFactory.create(AppModule, { bufferLogs: true });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+    bufferLogs: true,
+  });
   // Todos los logs (propios y de Nest) pasan por el sanitizador de PII
   app.useLogger(new SanitizingLogger());
 
@@ -21,43 +27,23 @@ async function bootstrap() {
   const apiPrefix = configService.get<string>("API_PREFIX", "api/v1");
   const nodeEnv = configService.get<string>("NODE_ENV", "development");
 
-  // 1. Seguridad HTTP con Helmet
-  app.use(
-    helmet({
-      contentSecurityPolicy: nodeEnv === "development" ? false : undefined,
-      crossOriginEmbedderPolicy: false,
-    }),
-  );
+  const swaggerEnabled =
+    (configService.get<string>("SWAGGER_ENABLED") ??
+      (nodeEnv === "production" ? "false" : "true")) === "true";
 
-  // 2. CORS Seguro
-  const allowedOriginsString = configService.get<string>(
-    "CORS_ALLOWED_ORIGINS",
-    "http://localhost:3000,http://localhost:5173",
-  );
-  const allowedOrigins = allowedOriginsString
-    .split(",")
-    .map((origin) => origin.trim());
-
-  app.enableCors({
-    origin: (origin, callback) => {
-      if (
-        !origin ||
-        allowedOrigins.includes(origin) ||
-        nodeEnv === "development"
-      ) {
-        callback(null, true);
-      } else {
-        callback(new Error(`Origen ${origin} no permitido por política CORS.`));
-      }
-    },
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    credentials: true,
-    allowedHeaders: [
-      "Content-Type",
-      "Authorization",
-      "X-Correlation-Id",
-      "X-Idempotency-Key",
-    ],
+  // 1-2. Hardening HTTP (Issue #19): Helmet/CSP, CORS por lista blanca, sin
+  // x-powered-by, límites de cuerpo y proxy de confianza explícito.
+  applyHttpHardening(app, {
+    apiPrefix,
+    allowedOrigins: parseAllowedOrigins(
+      configService.get<string>(
+        "CORS_ALLOWED_ORIGINS",
+        "http://localhost:3000,http://localhost:5173",
+      ),
+    ),
+    trustProxy: Number(configService.get<number>("TRUST_PROXY", 0)),
+    bodyLimit: configService.get<string>("HTTP_BODY_LIMIT", "100kb"),
+    swaggerEnabled,
   });
 
   // 3. Prefijo Global de Rutas
@@ -84,25 +70,30 @@ async function bootstrap() {
     new TransformInterceptor(),
   );
 
-  // 7. Documentación OpenAPI / Swagger. El documento se genera en la primera
-  // visita (fábrica perezosa), cuando los datos de prueba (DEV_SEED_DATA) ya
-  // están cargados, para que los ejemplos apunten a ellos.
-  let document: ReturnType<typeof buildSwaggerDocument> | undefined;
-  SwaggerModule.setup(`${apiPrefix}/docs`, app, () => (document ??= buildSwaggerDocument(app)), {
-    swaggerOptions: {
-      persistAuthorization: true,
-      docExpansion: "none",
-      filter: true,
-    },
-  });
+  // 7. Documentación OpenAPI / Swagger (desactivada por defecto en producción).
+  // El documento se genera en la primera visita (fábrica perezosa), cuando los
+  // datos de prueba (DEV_SEED_DATA) ya están cargados, para que los ejemplos
+  // apunten a ellos.
+  if (swaggerEnabled) {
+    let document: ReturnType<typeof buildSwaggerDocument> | undefined;
+    SwaggerModule.setup(`${apiPrefix}/docs`, app, () => (document ??= buildSwaggerDocument(app)), {
+      swaggerOptions: {
+        persistAuthorization: true,
+        docExpansion: "none",
+        filter: true,
+      },
+    });
+  }
 
   await app.listen(port);
   logger.log(
     `🚀 Servidor backend iniciado en el puerto ${port} [Ambiente: ${nodeEnv}]`,
   );
-  logger.log(
-    `📚 Documentación Swagger activa en: http://localhost:${port}/${apiPrefix}/docs`,
-  );
+  if (swaggerEnabled) {
+    logger.log(
+      `📚 Documentación Swagger activa en: http://localhost:${port}/${apiPrefix}/docs`,
+    );
+  }
 }
 
 void bootstrap();

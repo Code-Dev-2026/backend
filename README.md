@@ -300,6 +300,7 @@ npm run start:dev
   - [Row-Level Security y hardening ASVS L2](docs/modules/security-rls-hardening.md)
   - [Suite integral de invariantes de negocio y pruebas E2E](docs/modules/e2e-invariants-testing.md)
   - [Pipeline CI en GitHub Actions: ESLint, CodeQL SAST y compilación](docs/modules/ci-pipeline.md)
+  - [Verificación automatizada de migraciones DDL y PostGIS en GitHub Actions](docs/modules/ci-db-migrations.md)
 - **Gobernanza y flujo de trabajo:**
   - Política de seguridad: [SECURITY.md](SECURITY.md)
   - Guía de contribución: [CONTRIBUTING.md](CONTRIBUTING.md)

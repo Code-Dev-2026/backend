@@ -1,8 +1,8 @@
-# Matriz de Trazabilidad — Issues #1 a #22
+# Matriz de Trazabilidad — Issues #1 a #23
 
-Trazabilidad entre los issues implementados (Sprints 0 a 4 e issues `#21` y `#22` de automatización CI), los módulos del backend y su documentación técnica.
+Trazabilidad entre los issues implementados (Sprints 0 a 4 e issues `#21`, `#22` y `#23` de automatización CI), los módulos del backend y su documentación técnica.
 
-> **Fuera de alcance:** los issues `#23` en adelante se documentan en sus propios PR.
+> **Fuera de alcance:** los issues posteriores a `#23` se documentan en sus propios PR.
 
 ## Tabla Issue → Módulo → Documento
 
@@ -30,6 +30,7 @@ Trazabilidad entre los issues implementados (Sprints 0 a 4 e issues `#21` y `#22
 | `#20` | Sprint 4 | Suite integral de verificación de invariantes de negocio y pruebas E2E | `db/tests/test_suite_camino_seguro.sql`, `test/auth.e2e-spec.ts`, `test/boarding-disembark-custody.e2e-spec.ts`, `test/audit-telemetry-ws.e2e-spec.ts` | [e2e-invariants-testing.md](modules/e2e-invariants-testing.md), [README.md](../README.md) | Documentado |
 | `#21` | Automatización | Pipeline de integración continua con linter, análisis SAST CodeQL y verificación de compilación | `.github/workflows/ci-pipeline.yml`, `.eslintrc.js`, `.eslintignore`, `package.json`, `package-lock.json` | [ci-pipeline.md](modules/ci-pipeline.md), [README.md](../README.md) | Documentado |
 | `#22` | Automatización | Verificación automatizada de migraciones DDL (`V001`–`V010`) y extensiones PostGIS en GitHub Actions | `.github/workflows/ci-db.yml` | [ci-db-migrations.md](modules/ci-db-migrations.md), [README.md](../README.md) | Documentado |
+| `#23` | Automatización | Automatización de suite E2E, invariantes SQL y reportes de cobertura en GitHub Actions | `.github/workflows/ci-e2e.yml`, `test/jest-e2e.json` | [ci-e2e-coverage.md](modules/ci-e2e-coverage.md), [README.md](../README.md) | Documentado |
 
 ---
 

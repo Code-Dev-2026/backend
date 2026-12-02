@@ -23,6 +23,7 @@ import { NotificationsModule } from "./modules/notifications/notifications.modul
 import { OfflineModule } from "./modules/offline/offline.module";
 import { AuditModule } from "./modules/audit/audit.module";
 import { BillingIsolationModule } from "./modules/billing-isolation/billing-isolation.module";
+import { DevSeedModule } from "./modules/dev-seed/dev-seed.module";
 
 @Module({
   imports: [
@@ -55,6 +56,8 @@ import { BillingIsolationModule } from "./modules/billing-isolation/billing-isol
     OfflineModule,
     AuditModule,
     BillingIsolationModule,
+    // Datos de prueba (solo desarrollo, DEV_SEED_DATA=true)
+    DevSeedModule,
   ],
 })
 export class AppModule {}

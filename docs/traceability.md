@@ -1,8 +1,8 @@
-# Matriz de Trazabilidad — Issues #1 a #19
+# Matriz de Trazabilidad — Issues #1 a #20
 
-Trazabilidad entre los issues implementados (Sprints 0, 1, 2, issues #12–#16 del Sprint 3 e issues #17 a #19 del Sprint 4), los módulos del backend y su documentación técnica.
+Trazabilidad entre los issues implementados (Sprints 0, 1, 2, issues #12–#16 del Sprint 3 e issues #17 a #20 del Sprint 4), los módulos del backend y su documentación técnica.
 
-> **Fuera de alcance:** los issues `#20` en adelante se documentan en sus propios PR.
+> **Fuera de alcance:** los issues `#21` en adelante se documentan en sus propios PR.
 
 ## Tabla Issue → Módulo → Documento
 
@@ -27,6 +27,7 @@ Trazabilidad entre los issues implementados (Sprints 0, 1, 2, issues #12–#16 d
 | `#17` | Sprint 4 | Bitácora forense encadenada SHA-256 e inmutabilidad WORM | `src/modules/audit/`, `src/common/database/`, `src/common/interceptors/transform.interceptor.ts`, `src/config/env.validation.ts`, `.env.example`, `db/migrations/V020`, `db/scripts/test-forensic-audit.sql` | [forensic-audit.md](modules/forensic-audit.md), [ADR-002](adr/ADR-002-inmutabilidad-criptografica-worm.md), [README.md](../README.md) | Documentado |
 | `#18` | Sprint 4 | Facturación, cartera y pagos desacoplados con inmunidad operativa | `src/modules/billing/`, `src/config/env.validation.ts`, `.env.example`, `db/migrations/V021` | [billing.md](modules/billing.md), [README.md](../README.md) | Documentado |
 | `#19` | Sprint 4 | Row-Level Security y hardening de privilegios mínimos ASVS L2 | `db/migrations/V022`, `src/common/database/`, `src/common/security/`, `src/common/filters/all-exceptions.filter.ts`, `src/main.ts`, `src/app.module.ts`, repositorios `infrastructure/postgres-*` (pool contextualizado), `src/config/env.validation.ts`, `.env.example` | [security-rls-hardening.md](modules/security-rls-hardening.md), [README.md](../README.md) | Documentado |
+| `#20` | Sprint 4 | Suite integral de verificación de invariantes de negocio y pruebas E2E | `db/tests/test_suite_camino_seguro.sql`, `test/auth.e2e-spec.ts`, `test/boarding-disembark-custody.e2e-spec.ts`, `test/audit-telemetry-ws.e2e-spec.ts` | [e2e-invariants-testing.md](modules/e2e-invariants-testing.md), [README.md](../README.md) | Documentado |
 
 ---
 

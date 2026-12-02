@@ -1,8 +1,8 @@
-# Matriz de Trazabilidad — Issues #1 a #20
+# Matriz de Trazabilidad — Issues #1 a #21
 
-Trazabilidad entre los issues implementados (Sprints 0, 1, 2, issues #12–#16 del Sprint 3 e issues #17 a #20 del Sprint 4), los módulos del backend y su documentación técnica.
+Trazabilidad entre los issues implementados (Sprints 0 a 4 e issue `#21` de automatización CI), los módulos del backend y su documentación técnica.
 
-> **Fuera de alcance:** los issues `#21` en adelante se documentan en sus propios PR.
+> **Fuera de alcance:** los issues `#22` en adelante se documentan en sus propios PR.
 
 ## Tabla Issue → Módulo → Documento
 
@@ -28,6 +28,7 @@ Trazabilidad entre los issues implementados (Sprints 0, 1, 2, issues #12–#16 d
 | `#18` | Sprint 4 | Facturación, cartera y pagos desacoplados con inmunidad operativa | `src/modules/billing/`, `src/config/env.validation.ts`, `.env.example`, `db/migrations/V021` | [billing.md](modules/billing.md), [README.md](../README.md) | Documentado |
 | `#19` | Sprint 4 | Row-Level Security y hardening de privilegios mínimos ASVS L2 | `db/migrations/V022`, `src/common/database/`, `src/common/security/`, `src/common/filters/all-exceptions.filter.ts`, `src/main.ts`, `src/app.module.ts`, repositorios `infrastructure/postgres-*` (pool contextualizado), `src/config/env.validation.ts`, `.env.example` | [security-rls-hardening.md](modules/security-rls-hardening.md), [README.md](../README.md) | Documentado |
 | `#20` | Sprint 4 | Suite integral de verificación de invariantes de negocio y pruebas E2E | `db/tests/test_suite_camino_seguro.sql`, `test/auth.e2e-spec.ts`, `test/boarding-disembark-custody.e2e-spec.ts`, `test/audit-telemetry-ws.e2e-spec.ts` | [e2e-invariants-testing.md](modules/e2e-invariants-testing.md), [README.md](../README.md) | Documentado |
+| `#21` | Automatización | Pipeline de integración continua con linter, análisis SAST CodeQL y verificación de compilación | `.github/workflows/ci-pipeline.yml`, `.eslintrc.js`, `.eslintignore`, `package.json`, `package-lock.json` | [ci-pipeline.md](modules/ci-pipeline.md), [README.md](../README.md) | Documentado |
 
 ---
 

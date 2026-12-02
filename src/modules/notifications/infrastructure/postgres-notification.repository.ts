@@ -1,3 +1,4 @@
+import { createContextAwarePool } from "@common/database/context-aware-pool";
 import { Injectable, OnModuleDestroy } from "@nestjs/common";
 import type { Pool, PoolConfig } from "pg";
 import { uuidv7 } from "@common/utils/uuidv7";
@@ -59,9 +60,7 @@ export class PostgresNotificationRepository
   ) {}
 
   static fromConfig(config: PoolConfig): PostgresNotificationRepository {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { Pool: PgPool } = require("pg") as typeof import("pg");
-    return new PostgresNotificationRepository(new PgPool(config), true);
+    return new PostgresNotificationRepository(createContextAwarePool(config), true);
   }
 
   async onModuleDestroy(): Promise<void> {

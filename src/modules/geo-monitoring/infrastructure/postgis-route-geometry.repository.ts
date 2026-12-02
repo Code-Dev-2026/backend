@@ -1,3 +1,4 @@
+import { createContextAwarePool } from "@common/database/context-aware-pool";
 import { Injectable, OnModuleDestroy } from "@nestjs/common";
 import type { Pool, PoolConfig } from "pg";
 import {
@@ -61,9 +62,7 @@ export class PostgisRouteGeometryRepository
   ) {}
 
   static fromConfig(config: PoolConfig): PostgisRouteGeometryRepository {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { Pool: PgPool } = require("pg") as typeof import("pg");
-    return new PostgisRouteGeometryRepository(new PgPool(config), true);
+    return new PostgisRouteGeometryRepository(createContextAwarePool(config), true);
   }
 
   async onModuleDestroy(): Promise<void> {

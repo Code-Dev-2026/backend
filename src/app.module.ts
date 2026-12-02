@@ -5,8 +5,10 @@ import { envValidationSchema } from "@config/env.validation";
 
 // Módulo Transversal Criptográfico (ADR-002)
 import { CryptoModule } from "@common/crypto/crypto.module";
-// Contexto de identidad hacia la sesión de PostgreSQL (Issue #17)
+// Identidad de la petición hacia la sesión de PostgreSQL (RLS, Issue #19)
 import { DbSessionContextInterceptor } from "@common/database/db-session-context.interceptor";
+// Rate limiting por usuario / IP (Issue #19)
+import { SecurityHardeningModule } from "@common/security/security-hardening.module";
 
 // Módulos de Dominio (Sprints 1 al 4)
 import { AuthModule } from "./modules/auth/auth.module";
@@ -39,6 +41,8 @@ import { BillingModule } from "./modules/billing/billing.module";
     CryptoModule,
     // Sprint 1
     AuthModule,
+    // Después de AuthModule: el throttler corre tras autenticar y limita por usuario.
+    SecurityHardeningModule,
     StudentsModule,
     SchoolsModule,
     TransportCompaniesModule,
@@ -60,7 +64,8 @@ import { BillingModule } from "./modules/billing/billing.module";
     BillingModule,
   ],
   providers: [
-    // Usuario, IP y User-Agent de cada petición hacia la sesión de BD (bitácora forense)
+    // Usuario, IP, User-Agent y roles de cada petición hacia la sesión de BD
+    // (bitácora forense #17 y políticas RLS #19)
     { provide: APP_INTERCEPTOR, useClass: DbSessionContextInterceptor },
   ],
 })

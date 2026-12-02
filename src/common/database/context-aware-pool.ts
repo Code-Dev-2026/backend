@@ -1,4 +1,5 @@
 import type { Pool, PoolClient, PoolConfig } from "pg";
+import { ROLE_EQUIVALENCES, RoleEnum } from "../enums/role.enum";
 import { getRequestContext, RequestSecurityContext } from "./request-context";
 
 /** Variables de sesión de PostgreSQL que consume la base de datos. */
@@ -6,7 +7,43 @@ export const SESSION_SETTING = {
   USER_ID: "app.current_user_id",
   CLIENT_IP: "app.client_ip",
   USER_AGENT: "app.user_agent",
+  ROLE: "app.current_user_role",
 } as const;
+
+/** Rol con el que corren los procesos internos (MQTT, jobs) en las políticas RLS. */
+export const SYSTEM_DB_ROLE = "SISTEMA";
+
+/** Roles tal como los conoce la base de datos (tabla `rol`, V002). */
+const DB_ROLES = new Set<string>([
+  RoleEnum.COORDINADORA_CONVIVENCIA,
+  RoleEnum.RECTORIA,
+  RoleEnum.GERENCIA_TRANSPORTE,
+  RoleEnum.JEFE_OPERACIONES,
+  RoleEnum.ADMINISTRADOR_CARTERA,
+  RoleEnum.MONITORA,
+  RoleEnum.CONDUCTOR,
+  RoleEnum.ACUDIENTE,
+]);
+
+/**
+ * Traduce los roles del JWT (incluidos alias RBAC como `ADMIN` o `parent`) a los
+ * roles canónicos de BD que evalúan las políticas RLS (Issue #19). Un alias nunca
+ * produce `SISTEMA`: ese rol solo lo asigna `runAsSystem`.
+ */
+export function canonicalDbRoles(roles: readonly string[]): string[] {
+  const result = new Set<string>();
+  for (const role of roles) {
+    if (DB_ROLES.has(role)) {
+      // Un rol de BD es exactamente él mismo: no hereda los de sus alias.
+      result.add(role);
+      continue;
+    }
+    (ROLE_EQUIVALENCES[role] ?? [])
+      .filter((r) => DB_ROLES.has(r))
+      .forEach((r) => result.add(r));
+  }
+  return [...result].sort();
+}
 
 export type SessionSettings = Array<[string, string]>;
 
@@ -21,6 +58,10 @@ export function sessionSettingsFor(
     [SESSION_SETTING.USER_ID, context.id_usuario ?? ""],
     [SESSION_SETTING.CLIENT_IP, context.ip ?? ""],
     [SESSION_SETTING.USER_AGENT, context.user_agent ?? ""],
+    [
+      SESSION_SETTING.ROLE,
+      context.sistema ? SYSTEM_DB_ROLE : canonicalDbRoles(context.roles).join(","),
+    ],
   ];
 }
 

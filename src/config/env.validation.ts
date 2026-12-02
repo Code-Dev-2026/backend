@@ -10,6 +10,16 @@ export const envValidationSchema = Joi.object({
     "http://localhost:3000,http://localhost:5173",
   ),
 
+  // Hardening HTTP y rate limiting (Issue #19)
+  TRUST_PROXY: Joi.number().integer().min(0).max(10).default(0),
+  HTTP_BODY_LIMIT: Joi.string()
+    .pattern(/^\d+(kb|mb)$/)
+    .default("100kb"),
+  RATE_LIMIT_TTL_MS: Joi.number().integer().min(1000).default(60000),
+  RATE_LIMIT_MAX: Joi.number().integer().min(1).default(120),
+  AUTH_RATE_LIMIT_MAX: Joi.number().integer().min(1).default(10),
+  SWAGGER_ENABLED: Joi.string().valid("true", "false").optional(),
+
   // Configuración de Base de Datos PostgreSQL 16 + PostGIS
   DB_HOST: Joi.string().default("localhost"),
   DB_PORT: Joi.number().default(5432),

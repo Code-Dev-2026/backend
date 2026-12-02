@@ -1,3 +1,4 @@
+import { runAsSystem } from "@common/database/request-context";
 import {
   Inject,
   Injectable,
@@ -46,7 +47,7 @@ export class MorningCustodyInitJob implements OnModuleInit, OnModuleDestroy {
     );
 
     this.timer = setInterval(() => {
-      void this.tick(new Date()).catch((err: unknown) => {
+      void runAsSystem(() => this.tick(new Date())).catch((err: unknown) => {
         const msg = err instanceof Error ? err.message : String(err);
         this.logger.error(`Error en job de inicialización matutina: ${msg}`);
       });

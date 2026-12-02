@@ -58,3 +58,29 @@ describe("AllExceptionsFilter", () => {
     expect(mockStatus).toHaveBeenCalledWith(HttpStatus.INTERNAL_SERVER_ERROR);
   });
 });
+
+describe("AllExceptionsFilter — errores 4xx de middleware (Issue #19)", () => {
+  it("respeta el 413 de body-parser en lugar de responder 500", () => {
+    const filter = new AllExceptionsFilter();
+    const json = jest.fn();
+    const status = jest.fn(() => ({ json }));
+    const host = {
+      switchToHttp: () => ({
+        getResponse: () => ({ status }),
+        getRequest: () => ({ headers: {}, method: "POST", url: "/x" }),
+      }),
+    } as unknown as ArgumentsHost;
+    const error = Object.assign(new Error("request entity too large"), {
+      status: 413,
+      expose: true,
+      name: "PayloadTooLargeError",
+    });
+
+    filter.catch(error, host);
+
+    expect(status).toHaveBeenCalledWith(413);
+    expect(json).toHaveBeenCalledWith(
+      expect.objectContaining({ statusCode: 413, error: "PayloadTooLargeError" }),
+    );
+  });
+});

@@ -1,5 +1,6 @@
 import type { Pool } from "pg";
 import {
+  canonicalDbRoles,
   sessionSettingsFor,
   withSessionContext,
 } from "./context-aware-pool";
@@ -54,7 +55,7 @@ describe("withSessionContext (Issue #17)", () => {
 
     expect(calls.map((c) => c.text)).toEqual([
       "BEGIN",
-      "SELECT set_config($1, $2, true), set_config($3, $4, true), set_config($5, $6, true)",
+      "SELECT set_config($1, $2, true), set_config($3, $4, true), set_config($5, $6, true), set_config($7, $8, true)",
       "SELECT $1::int",
       "COMMIT",
     ]);
@@ -65,6 +66,8 @@ describe("withSessionContext (Issue #17)", () => {
       "10.0.0.7",
       "app.user_agent",
       "jest",
+      "app.current_user_role",
+      "COORDINADORA_CONVIVENCIA",
     ]);
     expect(calls[2].values).toEqual([7]);
     expect(released).toEqual([undefined]);
@@ -110,12 +113,32 @@ describe("withSessionContext (Issue #17)", () => {
     expect(raw.end).toHaveBeenCalled();
   });
 
-  it("procesos internos sin usuario envían cadenas vacías (la BD las trata como NULL)", () => {
+  it("procesos internos: rol SISTEMA sin usuario (los vacíos la BD los trata como NULL)", () => {
     expect(sessionSettingsFor({ roles: [], sistema: true })).toEqual([
       ["app.current_user_id", ""],
       ["app.client_ip", ""],
       ["app.user_agent", ""],
+      ["app.current_user_role", "SISTEMA"],
     ]);
     expect(sessionSettingsFor(undefined)).toBeNull();
+  });
+
+  describe("canonicalDbRoles (Issue #19)", () => {
+    it("traduce alias RBAC a roles de BD", () => {
+      expect(canonicalDbRoles(["parent"])).toEqual(["ACUDIENTE"]);
+      expect(canonicalDbRoles(["ADMIN"])).toEqual(["COORDINADORA_CONVIVENCIA"]);
+      expect(canonicalDbRoles(["monitor", "driver"])).toEqual(["CONDUCTOR", "MONITORA"]);
+    });
+
+    it("un rol de BD no hereda los roles de sus alias", () => {
+      expect(canonicalDbRoles(["COORDINADORA_CONVIVENCIA"])).toEqual(["COORDINADORA_CONVIVENCIA"]);
+    });
+
+    it("descarta roles desconocidos y nunca produce SISTEMA desde un token", () => {
+      expect(canonicalDbRoles(["SISTEMA", "root", "ACUDIENTE,MONITORA"])).toEqual([]);
+      expect(
+        sessionSettingsFor({ id_usuario: "u", roles: ["SISTEMA"] })?.find(([k]) => k === "app.current_user_role"),
+      ).toEqual(["app.current_user_role", ""]);
+    });
   });
 });

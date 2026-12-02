@@ -73,6 +73,8 @@ describeIfPostgis(
         database: process.env.DB_NAME ?? "camino_seguro_db",
         user: process.env.DB_USER ?? "app_user",
         password: process.env.DB_PASSWORD ?? "",
+        // Issue #19 (RLS): siembra y aserciones como proceso interno del backend.
+        options: "-c app.current_user_role=SISTEMA",
       });
       repository = new PostgisRouteGeometryRepository(pool, false);
 

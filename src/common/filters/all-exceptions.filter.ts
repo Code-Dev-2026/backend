@@ -10,6 +10,20 @@ import { Request, Response } from "express";
 import * as crypto from "crypto";
 import { sanitize, sanitizeUrl } from "../security/pii-sanitizer";
 
+/** `http-errors` con `expose: true` y estado 4xx (lo que lanza body-parser). */
+function isClientHttpError(
+  exception: unknown,
+): exception is Error & { status: number } {
+  const e = exception as { status?: unknown; expose?: unknown };
+  return (
+    exception instanceof Error &&
+    e.expose === true &&
+    typeof e.status === "number" &&
+    e.status >= 400 &&
+    e.status < 500
+  );
+}
+
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
   private readonly logger = new Logger(AllExceptionsFilter.name);
@@ -44,6 +58,15 @@ export class AllExceptionsFilter implements ExceptionFilter {
           errorCode = resObj.code;
         }
       }
+    } else if (isClientHttpError(exception)) {
+      // Errores 4xx del middleware de Express (body-parser: cuerpo demasiado grande,
+      // JSON mal formado). Son errores del cliente, no fallos del servidor (Issue #19).
+      status = exception.status;
+      errorName = exception.name;
+      message =
+        status === HttpStatus.PAYLOAD_TOO_LARGE
+          ? "El cuerpo de la petición supera el tamaño máximo permitido."
+          : "Petición mal formada.";
     } else if (exception instanceof Error) {
       errorName = exception.name;
       // En producción no exponer stack traces ni detalles SQL internos

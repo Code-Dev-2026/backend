@@ -1,3 +1,4 @@
+import { runAsSystem } from "@common/database/request-context";
 import {
   Inject,
   Injectable,
@@ -48,7 +49,7 @@ export class TelemetryPartitionMaintenanceJob
         3_600_000,
     );
 
-    void this.runMaintenance(new Date()).catch((err: unknown) => {
+    void runAsSystem(() => this.runMaintenance(new Date())).catch((err: unknown) => {
       const msg = err instanceof Error ? err.message : String(err);
       this.logger.error(
         `Error en ejecución inicial de mantenimiento de particiones GPS: ${msg}`,
@@ -56,7 +57,7 @@ export class TelemetryPartitionMaintenanceJob
     });
 
     this.timer = setInterval(() => {
-      void this.runMaintenance(new Date()).catch((err: unknown) => {
+      void runAsSystem(() => this.runMaintenance(new Date())).catch((err: unknown) => {
         const msg = err instanceof Error ? err.message : String(err);
         this.logger.error(
           `Error en mantenimiento periódico de particiones GPS: ${msg}`,

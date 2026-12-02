@@ -301,6 +301,7 @@ npm run start:dev
   - [Suite integral de invariantes de negocio y pruebas E2E](docs/modules/e2e-invariants-testing.md)
   - [Pipeline CI en GitHub Actions: ESLint, CodeQL SAST y compilación](docs/modules/ci-pipeline.md)
   - [Verificación automatizada de migraciones DDL y PostGIS en GitHub Actions](docs/modules/ci-db-migrations.md)
+  - [Automatización de suite E2E, invariantes SQL y cobertura en GitHub Actions](docs/modules/ci-e2e-coverage.md)
 - **Gobernanza y flujo de trabajo:**
   - Política de seguridad: [SECURITY.md](SECURITY.md)
   - Guía de contribución: [CONTRIBUTING.md](CONTRIBUTING.md)

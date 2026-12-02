@@ -72,6 +72,11 @@ export const envValidationSchema = Joi.object({
     "Camino Seguro <no-reply@caminoseguro.edu.co>",
   ),
 
+  // Usuario de prueba creado al arrancar (solo fuera de producción)
+  DEV_SEED_USER_EMAIL: Joi.string().allow("").optional(),
+  DEV_SEED_USER_PASSWORD: Joi.string().allow("").optional(),
+  DEV_SEED_USER_ROLE: Joi.string().allow("").optional(),
+
   // Broker IoT MQTT (MQTTS / mTLS - OWASP ASVS V10.3) y Telemetría (Issue #12)
   MQTT_ENABLED: Joi.string().valid("true", "false").default("false"),
   MQTT_BROKER_URL: Joi.string().default("mqtts://localhost:8883"),

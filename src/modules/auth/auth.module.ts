@@ -27,6 +27,8 @@ import { LoginUseCase } from "./use-cases/login.use-case";
 import { RefreshSessionUseCase } from "./use-cases/refresh-session.use-case";
 import { VerifyOtpUseCase } from "./use-cases/verify-otp.use-case";
 import { UsersService } from "./users.service";
+import { UsersController } from "./users.controller";
+import { DevUserSeeder } from "./dev-user.seeder";
 
 /** Secreto que trae por defecto el esquema de entorno: inseguro en producción. */
 const DEFAULT_DEV_SECRET = "super_secret_jwt_key_camino_seguro_2026";
@@ -57,7 +59,7 @@ function resolveJwtSecret(config: ConfigService): string {
     AuditModule,
     MailerModule,
   ],
-  controllers: [AuthController],
+  controllers: [AuthController, UsersController],
   providers: [
     // Puertos -> adaptadores (cambiar un adaptador no toca la lógica)
     { provide: PASSWORD_HASHER, useClass: Argon2idPasswordHasher },
@@ -76,6 +78,7 @@ function resolveJwtSecret(config: ConfigService): string {
     LoginUseCase,
     VerifyOtpUseCase,
     RefreshSessionUseCase,
+    DevUserSeeder,
 
     // Guards globales. El orden importa: autenticar -> roles -> MFA.
     { provide: APP_GUARD, useClass: JwtAuthGuard },

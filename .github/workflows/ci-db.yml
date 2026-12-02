@@ -1,0 +1,214 @@
+name: CI DB Migrations
+
+on:
+  push:
+    branches:
+      - develop
+      - main
+  pull_request:
+    branches:
+      - develop
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions: {}
+
+jobs:
+  verify-ddl-migrations:
+    name: DB Migrations (PostgreSQL 16 + PostGIS 3.4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    env:
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_PORT: '5432'
+      POSTGRES_DB: camino_seguro_db
+      POSTGRES_USER: postgres
+      PGPASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4@sha256:44126d872ac91993766c341e369c539e8196614321765d36a6f1bab0419a5fa5
+        env:
+          POSTGRES_DB: camino_seguro_db
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -p 5432 -U postgres -d camino_seguro_db"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+          --health-start-period 5s
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Ensure PostgreSQL client is available
+        run: |
+          set -euo pipefail
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends postgresql-client
+          fi
+          psql --version
+
+      - name: Run DDL migrations V001 to V010 sequentially
+        run: |
+          set -euo pipefail
+
+          MIGRATIONS=(
+            "db/migrations/V001__init_extensions_and_roles.sql"
+            "db/migrations/V002__identity_and_access.sql"
+            "db/migrations/V003__students_and_custody_vault.sql"
+            "db/migrations/V004__geospatial_routes_and_zones.sql"
+            "db/migrations/V005__trips_and_gps_partitions.sql"
+            "db/migrations/V006__attendance_and_custody_lifecycle.sql"
+            "db/migrations/V007__notifications_and_offline_sync.sql"
+            "db/migrations/V008__forensic_audit_trail.sql"
+            "db/migrations/V009__billing_isolated_schema.sql"
+            "db/migrations/V010__security_rls_and_permissions.sql"
+          )
+
+          for file in "${MIGRATIONS[@]}"; do
+            if [[ ! -f "$file" ]]; then
+              echo "ERROR: Migración DDL requerida no encontrada: $file" >&2
+              exit 1
+            fi
+            echo "-> Aplicando migración: $file"
+            psql -h "$POSTGRES_HOST" -p "$POSTGRES_PORT" -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -f "$file"
+          done
+
+      - name: Validate PostgreSQL 16, PostGIS 3.4, schemas and tables
+        run: |
+          set -euo pipefail
+          psql -h "$POSTGRES_HOST" -p "$POSTGRES_PORT" -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$
+          DECLARE
+              v_pg_version_num INT;
+              v_postgis_version TEXT;
+              v_missing_extensions TEXT[];
+              v_missing_schemas TEXT[];
+              v_missing_tables TEXT[];
+              v_gps_partitions INT;
+              v_expected_tables TEXT[] := ARRAY[
+                  'public.colegio',
+                  'public.empresa_transportadora',
+                  'public.usuario',
+                  'public.rol',
+                  'public.usuario_rol',
+                  'public.refresh_token',
+                  'public.mfa_secret',
+                  'public.dispositivo',
+                  'public.coordinador',
+                  'public.conductor',
+                  'public.monitora',
+                  'public.acudiente',
+                  'public.adulto_autorizado',
+                  'public.estudiante',
+                  'public.estudiante_acudiente',
+                  'public.estudiante_autorizado',
+                  'public.expediente_cifrado',
+                  'public.alerta_judicial',
+                  'public.vehiculo',
+                  'public.ruta',
+                  'public.parada',
+                  'public.asignacion_ruta',
+                  'public.zona_geografica',
+                  'public.viaje',
+                  'public.viaje_estudiante',
+                  'public.inasistencia',
+                  'public.pasajero_ocasional',
+                  'public.registro_gps',
+                  'public.aval_coordinacion',
+                  'public.incidente',
+                  'public.registro_de_asistencia',
+                  'public.entrega',
+                  'public.acta_custodia',
+                  'public.historial_estado_custodia',
+                  'public.tipo_notificacion',
+                  'public.notificacion',
+                  'public.comunicado',
+                  'public.sync_operation',
+                  'public.importacion_matricula',
+                  'public.bitacora_auditoria',
+                  'billing.cartera',
+                  'billing.factura',
+                  'billing.pago'
+              ];
+          BEGIN
+              -- 1. Verificar PostgreSQL 16.x
+              v_pg_version_num := current_setting('server_version_num')::INT;
+              IF v_pg_version_num < 160000 OR v_pg_version_num >= 170000 THEN
+                  RAISE EXCEPTION 'Se esperaba PostgreSQL 16.x, detectado: %', current_setting('server_version');
+              END IF;
+              RAISE NOTICE '[OK] PostgreSQL: %', current_setting('server_version');
+
+              -- 2. Verificar PostGIS 3.4.x y extensiones DDL de V001
+              SELECT array_agg(req.extname ORDER BY req.extname)
+              INTO v_missing_extensions
+              FROM unnest(ARRAY['postgis', 'pgcrypto', 'btree_gist']) AS req(extname)
+              WHERE NOT EXISTS (
+                  SELECT 1 FROM pg_extension e WHERE e.extname = req.extname
+              );
+
+              IF v_missing_extensions IS NOT NULL THEN
+                  RAISE EXCEPTION 'Extensiones faltantes: %', v_missing_extensions;
+              END IF;
+
+              v_postgis_version := PostGIS_Lib_Version();
+              IF v_postgis_version NOT LIKE '3.4.%' THEN
+                  RAISE EXCEPTION 'Se esperaba PostGIS 3.4.x, detectado: %', v_postgis_version;
+              END IF;
+              RAISE NOTICE '[OK] PostGIS: % (extensiones postgis, pgcrypto y btree_gist activas)', v_postgis_version;
+
+              -- 3. Verificar esquemas esperados (public y billing)
+              SELECT array_agg(req.schema_name ORDER BY req.schema_name)
+              INTO v_missing_schemas
+              FROM unnest(ARRAY['public', 'billing']) AS req(schema_name)
+              WHERE NOT EXISTS (
+                  SELECT 1 FROM information_schema.schemata s WHERE s.schema_name = req.schema_name
+              );
+
+              IF v_missing_schemas IS NOT NULL THEN
+                  RAISE EXCEPTION 'Esquemas faltantes: %', v_missing_schemas;
+              END IF;
+              RAISE NOTICE '[OK] Esquemas verificados: public, billing';
+
+              -- 4. Verificar creación de las 40 tablas en public y 3 tablas en billing
+              SELECT array_agg(req.full_name ORDER BY req.full_name)
+              INTO v_missing_tables
+              FROM unnest(v_expected_tables) AS req(full_name)
+              WHERE NOT EXISTS (
+                  SELECT 1
+                  FROM pg_class c
+                  JOIN pg_namespace n ON n.oid = c.relnamespace
+                  WHERE c.relkind IN ('r', 'p')
+                    AND (n.nspname || '.' || c.relname) = req.full_name
+              );
+
+              IF v_missing_tables IS NOT NULL THEN
+                  RAISE EXCEPTION 'Tablas faltantes tras V001-V010: %', v_missing_tables;
+              END IF;
+
+              SELECT COUNT(*)
+              INTO v_gps_partitions
+              FROM pg_inherits
+              WHERE inhparent = 'public.registro_gps'::regclass;
+
+              IF v_gps_partitions < 1 THEN
+                  RAISE EXCEPTION 'La tabla particionada public.registro_gps no tiene particiones hijas creadas.';
+              END IF;
+
+              RAISE NOTICE '[OK] 43 tablas verificadas (40 en public + 3 en billing) y % particiones en public.registro_gps.', v_gps_partitions;
+          END $$;
+          SQL

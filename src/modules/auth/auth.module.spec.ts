@@ -1,5 +1,6 @@
 import { ConfigModule } from "@nestjs/config";
 import { Test, TestingModule } from "@nestjs/testing";
+import { generateKeyPairSync } from "crypto";
 import { CryptoModule } from "@common/crypto/crypto.module";
 import { AuthController } from "./auth.controller";
 import { AuthModule } from "./auth.module";
@@ -68,6 +69,10 @@ describe("AuthModule", () => {
       SMTP_HOST: "smtp.example.com",
       APP_ENCRYPTION_MASTER_KEY: Buffer.alloc(32, 1).toString("base64"),
       APP_BLIND_INDEX_HMAC_KEY: Buffer.alloc(32, 2).toString("base64"),
+      // La bitácora forense (importada por AuthModule) exige su llave de firma en producción.
+      AUDIT_SIGNING_PRIVATE_KEY: generateKeyPairSync("ed25519")
+        .privateKey.export({ type: "pkcs8", format: "pem" })
+        .toString(),
     });
 
     expect(module.get(AuthController)).toBeDefined();

@@ -1,8 +1,8 @@
-# Matriz de Trazabilidad — Issues #1 a #16
+# Matriz de Trazabilidad — Issues #1 a #17
 
-Trazabilidad entre los issues implementados (Sprints 0, 1, 2 e issues #12–#16 del Sprint 3), los módulos del backend y su documentación técnica.
+Trazabilidad entre los issues implementados (Sprints 0, 1, 2, issues #12–#16 del Sprint 3 e issue #17 del Sprint 4), los módulos del backend y su documentación técnica.
 
-> **Fuera de alcance:** el issue `#17` (y posteriores) no forma parte de esta entrega documental.
+> **Fuera de alcance:** el issue `#18` (y posteriores) no forma parte de esta entrega documental.
 
 ## Tabla Issue → Módulo → Documento
 
@@ -24,6 +24,7 @@ Trazabilidad entre los issues implementados (Sprints 0, 1, 2 e issues #12–#16 
 | `#14` | Sprint 3 | Pasarela WebSocket Socket.IO con salas segmentadas y aislamiento familiar | `src/modules/realtime/`, `src/config/env.validation.ts`, `.env.example`, `src/app.module.ts` | [realtime-tracking.md](modules/realtime-tracking.md), [README.md](../README.md) | Documentado |
 | `#15` | Sprint 3 | Despachador de notificaciones y eventos en tiempo real con WebSocket / Socket.IO | `src/modules/notifications/`, `src/modules/realtime/` (sala familiar), `src/modules/attendance/boarding-notification-queue.service.ts`, `src/modules/custody/custody.controller.ts`, `src/config/env.validation.ts`, `.env.example` | [notifications-realtime.md](modules/notifications-realtime.md), [README.md](../README.md) | Documentado |
 | `#16` | Sprint 3 | Sincronización offline idempotente para dispositivos móviles de monitores | `src/modules/offline/`, `src/config/env.validation.ts`, `.env.example` | [offline-sync.md](modules/offline-sync.md), [README.md](../README.md) | Documentado |
+| `#17` | Sprint 4 | Bitácora forense encadenada SHA-256 e inmutabilidad WORM | `src/modules/audit/`, `src/common/database/`, `src/common/interceptors/transform.interceptor.ts`, `src/config/env.validation.ts`, `.env.example`, `db/migrations/V020`, `db/scripts/test-forensic-audit.sql` | [forensic-audit.md](modules/forensic-audit.md), [ADR-002](adr/ADR-002-inmutabilidad-criptografica-worm.md), [README.md](../README.md) | Documentado |
 
 ---
 

@@ -43,6 +43,11 @@ export const envValidationSchema = Joi.object({
   OFFLINE_USE_POSTGRES: Joi.string()
     .valid("true", "false")
     .default("false"),
+  // Facturación y cartera (Issue #18): rol dedicado app_user_billing
+  BILLING_USE_POSTGRES: Joi.string().valid("true", "false").default("false"),
+  BILLING_DB_USER: Joi.string().default("app_user_billing"),
+  BILLING_DB_PASSWORD: Joi.string().allow("").optional(),
+  BILLING_SUSPENSION_DAYS: Joi.number().integer().min(1).max(365).default(90),
   QR_DYNAMIC_HMAC_SECRET: Joi.string().default(
     "dev_qr_dynamic_hmac_secret_camino_seguro_2026",
   ),

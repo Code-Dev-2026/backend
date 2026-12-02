@@ -4,7 +4,7 @@ Backend del sistema **Camino Seguro**, plataforma de control de custodia física
 
 Construido con **NestJS 10**, **TypeScript (modo estricto)** y **PostgreSQL 16 + PostGIS 3.4**, bajo **Arquitectura Hexagonal (Ports & Adapters)**, **Clean Architecture**, controles **OWASP ASVS L2** y cumplimiento de la **Ley Estatutaria 1581 de 2012** (Habeas Data).
 
-> Alcance actual de esta documentación: **Issues #1 a #16** (Sprints 0, 1, 2 e issues #12–#16 del Sprint 3). Los issues #17 en adelante se encuentran fuera del alcance de esta guía y se documentarán conforme se integren.
+> Alcance actual de esta documentación: **Issues #1 a #17** (Sprints 0, 1, 2, issues #12–#16 del Sprint 3 e issue #17 del Sprint 4). Los issues #18 en adelante se encuentran fuera del alcance de esta guía y se documentarán conforme se integren.
 
 ---
 
@@ -102,6 +102,9 @@ La validación al arranque se ejecuta con Joi en `src/config/env.validation.ts`.
 | `REALTIME_USE_POSTGRES` | Sí | `false` | Activa `PostgresGuardianLinkRepository` (parentesco `acudiente` ⋈ `estudiante_acudiente`) en `RealtimeModule` (`true`/`false`) |
 | `NOTIFICATIONS_USE_POSTGRES` | Sí | `false` | Activa `PostgresNotificationRepository` (`notificacion` ⋈ `tipo_notificacion`) y el directorio de acudientes en `NotificationsModule` (`true`/`false`) |
 | `OFFLINE_USE_POSTGRES` | Sí | `false` | Activa `PostgresSyncOperationRepository` (`sync_operation`) y `PostgresDeviceRegistry` (`dispositivo`) en `OfflineModule` (`true`/`false`) |
+| `BILLING_USE_POSTGRES` | Sí | `false` | Activa `PostgresBillingRepository` sobre `billing.*` (`Issue #18`) |
+| `BILLING_DB_USER` / `BILLING_DB_PASSWORD` | Sí | `app_user_billing` / *(vacío)* | Rol dedicado del esquema `billing` (pool separado del rol operativo) |
+| `BILLING_SUSPENSION_DAYS` | Sí | `90` | Días de mora para que la cartera pase a `SUSPENDIDO` (nunca suspende el servicio de ruta) |
 | `TELEMETRY_BATCH_SIZE` | Sí | `100` | Tamaño máximo de lote para inserción batch en `registro_gps` (`1`–`5000`) |
 | `TELEMETRY_BATCH_FLUSH_MS` | Sí | `100` | Ventana máxima de vaciado del buffer de telemetría en ms (`10`–`10000`) |
 | `TELEMETRY_MAX_ACCURACY_METERS` | Sí | `30` | Umbral máximo de precisión GPS aceptado en metros (lecturas mayores se descartan) |
@@ -213,12 +216,13 @@ npm run start:dev
 │   ├── docker-compose.yml                # PostgreSQL 16 + PostGIS 3.4 y Mosquitto 2.0 mTLS (perfil mqtt)
 │   ├── migrations/
 │   │   ├── V001__...sql .. V010__...sql  # DDL fundacional (Issue #2)
-│   │   ├── V011__...sql .. V019__...sql  # Migraciones incrementales (Sprints 1, 2 y 3)
-│   │   └── undo/                         # Scripts reversibles U013 a U019
+│   │   ├── V011__...sql .. V020__...sql  # Migraciones incrementales (Sprints 1 a 4)
+│   │   └── undo/                         # Scripts reversibles U013 a U020
 │   └── scripts/
 │       ├── verify-migrations.ps1         # Verificador de migraciones (Windows PowerShell)
 │       ├── verify-migrations.sh          # Verificador de migraciones (Linux/CI)
-│       └── test-validation-queries.sql   # Suite de validación SQL e inmutabilidad WORM
+│       ├── test-validation-queries.sql   # Suite de validación SQL e inmutabilidad WORM
+│       └── test-forensic-audit.sql       # Pruebas SQL de la bitácora forense (Issue #17)
 ├── docker/
 │   ├── mosquitto/                        # Configuración mTLS, ACL por vehículo y scripts de certs locales
 │   └── postgres/00_init_roles_dev.sql    # Inicialización local de roles sin claves quemadas
@@ -234,14 +238,14 @@ npm run start:dev
 │   ├── config/env.validation.ts          # Esquema Joi de variables de entorno
 │   ├── common/
 │   │   ├── crypto/                       # AES-256-GCM, Blind Index HMAC, HashService, Vault
-│   │   ├── database/                     # Contexto de identidad hacia PostgreSQL para RLS (Issue #19)
+│   │   ├── database/                     # Contexto de identidad hacia PostgreSQL para RLS (Issues #17 y #19)
 │   │   ├── decorators/                   # @CurrentUser, @Roles, @Public, @IdempotencyKey
 │   │   ├── enums/                        # RoleEnum, CustodyStateEnum, TripStateEnum, AuditActionEnum
 │   │   ├── filters/                      # AllExceptionsFilter (sanitización de PII)
 │   │   ├── guards/                       # RolesGuard, MfaGuard
 │   │   ├── interceptors/                 # LoggingInterceptor, TransformInterceptor
 │   │   ├── pipes/                        # ParseUUIDv7Pipe
-│   │   ├── ports/                        # 8 puertos hexagonales (IRepository, ICryptoVaultPort, etc.)
+│   │   ├── ports/                        # 7 puertos hexagonales (IRepository, ICryptoVaultPort, etc.)
 │   │   ├── security/                     # pii-sanitizer, SanitizingLogger, hardening HTTP y rate limiting (Issue #19)
 │   │   └── utils/                        # Generador uuidv7() RFC 9562
 │   └── modules/
@@ -262,7 +266,7 @@ npm run start:dev
 │       ├── notifications/                # Issue #15: Despachador en tiempo real (cola, persistencia en notificacion, reintentos y ack)
 │       ├── offline/                      # Issue #16: POST /sync/offline idempotente (sync_operation, orden cronológico, ±24 h)
 │       ├── audit/                        # Bitácora forense en memoria / puerto IAuditLedgerPort
-│       └── billing-isolation/            # Base Sprint 4 (fuera de alcance)
+│       └── billing/                      # Issue #18: Facturación, cartera y pagos aislados (inmunidad operativa RN-01)
 └── test/                                 # Pruebas E2E (app.e2e-spec.ts, auth.e2e-spec.ts)
 ```
 
@@ -291,6 +295,8 @@ npm run start:dev
   - [Pasarela WebSocket de seguimiento en vivo y aislamiento familiar](docs/modules/realtime-tracking.md)
   - [Despachador de notificaciones y eventos en tiempo real](docs/modules/notifications-realtime.md)
   - [Sincronización offline idempotente para monitoras](docs/modules/offline-sync.md)
+  - [Bitácora forense encadenada SHA-256 y constancias periciales](docs/modules/forensic-audit.md)
+  - [Facturación, cartera y pagos con inmunidad operativa](docs/modules/billing.md)
   - [Row-Level Security y hardening ASVS L2](docs/modules/security-rls-hardening.md)
 - **Gobernanza y flujo de trabajo:**
   - Política de seguridad: [SECURITY.md](SECURITY.md)

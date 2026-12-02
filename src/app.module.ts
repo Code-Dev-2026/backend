@@ -27,7 +27,7 @@ import { RealtimeModule } from "./modules/realtime/realtime.module";
 import { NotificationsModule } from "./modules/notifications/notifications.module";
 import { OfflineModule } from "./modules/offline/offline.module";
 import { AuditModule } from "./modules/audit/audit.module";
-import { BillingIsolationModule } from "./modules/billing-isolation/billing-isolation.module";
+import { BillingModule } from "./modules/billing/billing.module";
 
 @Module({
   imports: [
@@ -61,10 +61,11 @@ import { BillingIsolationModule } from "./modules/billing-isolation/billing-isol
     // Sprint 4
     OfflineModule,
     AuditModule,
-    BillingIsolationModule,
+    BillingModule,
   ],
   providers: [
-    // Usuario y roles de cada petición hacia la sesión de BD (políticas RLS)
+    // Usuario, IP, User-Agent y roles de cada petición hacia la sesión de BD
+    // (bitácora forense #17 y políticas RLS #19)
     { provide: APP_INTERCEPTOR, useClass: DbSessionContextInterceptor },
   ],
 })

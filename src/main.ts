@@ -88,6 +88,13 @@ async function bootstrap() {
     .setTitle("Backend API Core")
     .setDescription("Servicio base API en NestJS con arquitectura limpia")
     .setVersion("1.0.0")
+    // Botón "Authorize": pegar el accessToken obtenido en /auth/verify-otp
+    .addBearerAuth({
+      type: "http",
+      scheme: "bearer",
+      bearerFormat: "JWT",
+      description: "Access Token entregado por POST /auth/verify-otp",
+    })
     .build();
 
   const document = SwaggerModule.createDocument(app, swaggerConfig);

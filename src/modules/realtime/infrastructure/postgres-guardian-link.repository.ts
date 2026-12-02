@@ -1,3 +1,4 @@
+import { createContextAwarePool } from "@common/database/context-aware-pool";
 import { Injectable, OnModuleDestroy } from "@nestjs/common";
 import type { Pool, PoolConfig } from "pg";
 import { IGuardianLinkRepository } from "../domain/realtime-ports";
@@ -28,9 +29,7 @@ export class PostgresGuardianLinkRepository
   ) {}
 
   static fromConfig(config: PoolConfig): PostgresGuardianLinkRepository {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { Pool: PgPool } = require("pg") as typeof import("pg");
-    return new PostgresGuardianLinkRepository(new PgPool(config), true);
+    return new PostgresGuardianLinkRepository(createContextAwarePool(config), true);
   }
 
   async onModuleDestroy(): Promise<void> {

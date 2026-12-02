@@ -1,3 +1,4 @@
+import { runAsSystem } from "@common/database/request-context";
 import {
   Inject,
   Injectable,
@@ -244,7 +245,7 @@ export class TelemetryService implements OnModuleDestroy {
           this.flushTimer = null;
         }
         const batch = this.pendingQueue.splice(0, this.batchSize);
-        this.trackFlush(this.executeBatchFlush(batch));
+        this.trackFlush(runAsSystem(() => this.executeBatchFlush(batch)));
         return;
       }
 
@@ -253,7 +254,8 @@ export class TelemetryService implements OnModuleDestroy {
           this.flushTimer = null;
           if (this.pendingQueue.length > 0) {
             const batch = this.pendingQueue.splice(0, this.batchSize);
-            this.trackFlush(this.executeBatchFlush(batch));
+            // El lote mezcla lecturas de varios orígenes: se persiste como SISTEMA.
+            this.trackFlush(runAsSystem(() => this.executeBatchFlush(batch)));
           }
         }, this.batchFlushMs);
         this.flushTimer.unref?.();

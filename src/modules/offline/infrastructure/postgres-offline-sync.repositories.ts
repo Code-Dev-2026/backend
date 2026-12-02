@@ -1,3 +1,4 @@
+import { createContextAwarePool } from "@common/database/context-aware-pool";
 import { Injectable, OnModuleDestroy } from "@nestjs/common";
 import type { Pool, PoolConfig } from "pg";
 import {
@@ -44,9 +45,7 @@ export class PostgresSyncOperationRepository
   ) {}
 
   static fromConfig(config: PoolConfig): PostgresSyncOperationRepository {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { Pool: PgPool } = require("pg") as typeof import("pg");
-    return new PostgresSyncOperationRepository(new PgPool(config), true);
+    return new PostgresSyncOperationRepository(createContextAwarePool(config), true);
   }
 
   async onModuleDestroy(): Promise<void> {
@@ -122,9 +121,7 @@ export class PostgresDeviceRegistry
   ) {}
 
   static fromConfig(config: PoolConfig): PostgresDeviceRegistry {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { Pool: PgPool } = require("pg") as typeof import("pg");
-    return new PostgresDeviceRegistry(new PgPool(config), true);
+    return new PostgresDeviceRegistry(createContextAwarePool(config), true);
   }
 
   async onModuleDestroy(): Promise<void> {

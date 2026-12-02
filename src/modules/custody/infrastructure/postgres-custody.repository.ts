@@ -1,3 +1,4 @@
+import { createContextAwarePool } from "@common/database/context-aware-pool";
 import { Injectable, OnModuleDestroy } from "@nestjs/common";
 import type { Pool, PoolConfig } from "pg";
 import { TripStateEnum } from "@common/enums/trip-state.enum";
@@ -100,9 +101,7 @@ export class PostgresCustodyRepository
   }
 
   static fromConfig(config: PoolConfig): PostgresCustodyRepository {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { Pool: PgPool } = require("pg") as typeof import("pg");
-    return new PostgresCustodyRepository(new PgPool(config), true);
+    return new PostgresCustodyRepository(createContextAwarePool(config), true);
   }
 
   async onModuleDestroy(): Promise<void> {

@@ -1,9 +1,14 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
+import { APP_INTERCEPTOR } from "@nestjs/core";
 import { envValidationSchema } from "@config/env.validation";
 
 // Módulo Transversal Criptográfico (ADR-002)
 import { CryptoModule } from "@common/crypto/crypto.module";
+// Identidad de la petición hacia la sesión de PostgreSQL (RLS, Issue #19)
+import { DbSessionContextInterceptor } from "@common/database/db-session-context.interceptor";
+// Rate limiting por usuario / IP (Issue #19)
+import { SecurityHardeningModule } from "@common/security/security-hardening.module";
 
 // Módulos de Dominio (Sprints 1 al 4)
 import { AuthModule } from "./modules/auth/auth.module";
@@ -36,6 +41,8 @@ import { BillingIsolationModule } from "./modules/billing-isolation/billing-isol
     CryptoModule,
     // Sprint 1
     AuthModule,
+    // Después de AuthModule: el throttler corre tras autenticar y limita por usuario.
+    SecurityHardeningModule,
     StudentsModule,
     SchoolsModule,
     TransportCompaniesModule,
@@ -55,6 +62,10 @@ import { BillingIsolationModule } from "./modules/billing-isolation/billing-isol
     OfflineModule,
     AuditModule,
     BillingIsolationModule,
+  ],
+  providers: [
+    // Usuario y roles de cada petición hacia la sesión de BD (políticas RLS)
+    { provide: APP_INTERCEPTOR, useClass: DbSessionContextInterceptor },
   ],
 })
 export class AppModule {}

@@ -45,6 +45,8 @@ describeIfPostgres(
         database: process.env.DB_NAME ?? "camino_seguro_db",
         user: process.env.DB_USER ?? "app_user",
         password: process.env.DB_PASSWORD ?? "camino_seguro_pass",
+        // Issue #19 (RLS): siembra y aserciones como proceso interno del backend.
+        options: "-c app.current_user_role=SISTEMA",
       });
       repo = new PostgresTelemetryRepository(pool, false);
 

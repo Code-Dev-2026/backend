@@ -97,11 +97,9 @@ La validación al arranque se ejecuta con Joi en `src/config/env.validation.ts`.
 | `REALTIME_USE_POSTGRES` | Sí | `false` | Activa `PostgresGuardianLinkRepository` (parentesco `acudiente` ⋈ `estudiante_acudiente`) en `RealtimeModule` (`true`/`false`) |
 | `NOTIFICATIONS_USE_POSTGRES` | Sí | `false` | Activa `PostgresNotificationRepository` (`notificacion` ⋈ `tipo_notificacion`) y el directorio de acudientes en `NotificationsModule` (`true`/`false`) |
 | `OFFLINE_USE_POSTGRES` | Sí | `false` | Activa `PostgresSyncOperationRepository` (`sync_operation`) y `PostgresDeviceRegistry` (`dispositivo`) en `OfflineModule` (`true`/`false`) |
-| `AUDIT_USE_POSTGRES` | Sí | `false` | Activa `PostgresAuditLedgerRepository` sobre `bitacora_auditoria` en `AuditModule` (`Issue #17`) |
-| `AUDIT_VERIFY_JOB_ENABLED` | Sí | `false` | Habilita el verificador diario de la cadena forense |
-| `AUDIT_VERIFY_JOB_HOUR` / `AUDIT_VERIFY_JOB_MINUTE` | Sí | `2` / `0` | Hora local del verificador diario |
-| `AUDIT_VERIFY_JOB_INTERVAL_MS` | Sí | `60000` | Intervalo de sondeo del verificador en ms (`>= 1000`) |
-| `AUDIT_SIGNING_PRIVATE_KEY` | Sí *(vacía)* | *(vacío)* | Llave Ed25519 (PEM o Base64 del PEM) para firmar constancias periciales; **obligatoria en producción** |
+| `BILLING_USE_POSTGRES` | Sí | `false` | Activa `PostgresBillingRepository` sobre `billing.*` (`Issue #18`) |
+| `BILLING_DB_USER` / `BILLING_DB_PASSWORD` | Sí | `app_user_billing` / *(vacío)* | Rol dedicado del esquema `billing` (pool separado del rol operativo) |
+| `BILLING_SUSPENSION_DAYS` | Sí | `90` | Días de mora para que la cartera pase a `SUSPENDIDO` (nunca suspende el servicio de ruta) |
 | `TELEMETRY_BATCH_SIZE` | Sí | `100` | Tamaño máximo de lote para inserción batch en `registro_gps` (`1`–`5000`) |
 | `TELEMETRY_BATCH_FLUSH_MS` | Sí | `100` | Ventana máxima de vaciado del buffer de telemetría en ms (`10`–`10000`) |
 | `TELEMETRY_MAX_ACCURACY_METERS` | Sí | `30` | Umbral máximo de precisión GPS aceptado en metros (lecturas mayores se descartan) |
@@ -242,7 +240,7 @@ npm run start:dev
 │   │   ├── guards/                       # RolesGuard, MfaGuard
 │   │   ├── interceptors/                 # LoggingInterceptor, TransformInterceptor
 │   │   ├── pipes/                        # ParseUUIDv7Pipe
-│   │   ├── ports/                        # 8 puertos hexagonales (IRepository, ICryptoVaultPort, etc.)
+│   │   ├── ports/                        # 7 puertos hexagonales (IRepository, ICryptoVaultPort, etc.)
 │   │   ├── security/                     # pii-sanitizer, SanitizingLogger
 │   │   └── utils/                        # Generador uuidv7() RFC 9562
 │   └── modules/
@@ -262,8 +260,8 @@ npm run start:dev
 │       ├── tracking/                     # Base Sprint 3 (fuera de alcance)
 │       ├── notifications/                # Issue #15: Despachador en tiempo real (cola, persistencia en notificacion, reintentos y ack)
 │       ├── offline/                      # Issue #16: POST /sync/offline idempotente (sync_operation, orden cronológico, ±24 h)
-│       ├── audit/                        # Issue #17: Bitácora SHA-256 WORM, verificador doble, constancias firmadas
-│       └── billing-isolation/            # Base Sprint 4 (fuera de alcance)
+│       ├── audit/                        # Bitácora forense en memoria / puerto IAuditLedgerPort
+│       └── billing/                      # Issue #18: Facturación, cartera y pagos aislados (inmunidad operativa RN-01)
 └── test/                                 # Pruebas E2E (app.e2e-spec.ts, auth.e2e-spec.ts)
 ```
 
@@ -292,7 +290,7 @@ npm run start:dev
   - [Pasarela WebSocket de seguimiento en vivo y aislamiento familiar](docs/modules/realtime-tracking.md)
   - [Despachador de notificaciones y eventos en tiempo real](docs/modules/notifications-realtime.md)
   - [Sincronización offline idempotente para monitoras](docs/modules/offline-sync.md)
-  - [Bitácora forense encadenada SHA-256 y constancias periciales](docs/modules/forensic-audit.md)
+  - [Facturación, cartera y pagos con inmunidad operativa](docs/modules/billing.md)
 - **Gobernanza y flujo de trabajo:**
   - Política de seguridad: [SECURITY.md](SECURITY.md)
   - Guía de contribución: [CONTRIBUTING.md](CONTRIBUTING.md)

@@ -4,7 +4,7 @@ Backend del sistema **Camino Seguro**, plataforma de control de custodia física
 
 Construido con **NestJS 10**, **TypeScript (modo estricto)** y **PostgreSQL 16 + PostGIS 3.4**, bajo **Arquitectura Hexagonal (Ports & Adapters)**, **Clean Architecture**, controles **OWASP ASVS L2** y cumplimiento de la **Ley Estatutaria 1581 de 2012** (Habeas Data).
 
-> Alcance actual de esta documentación: **Issues #1 a #16** (Sprints 0, 1, 2 e issues #12–#16 del Sprint 3). Los issues #17 en adelante se encuentran fuera del alcance de esta guía y se documentarán conforme se integren.
+> Alcance actual de esta documentación: **Issues #1 a #17** (Sprints 0, 1, 2, issues #12–#16 del Sprint 3 e issue #17 del Sprint 4). Los issues #18 en adelante se encuentran fuera del alcance de esta guía y se documentarán conforme se integren.
 
 ---
 
@@ -211,12 +211,13 @@ npm run start:dev
 │   ├── docker-compose.yml                # PostgreSQL 16 + PostGIS 3.4 y Mosquitto 2.0 mTLS (perfil mqtt)
 │   ├── migrations/
 │   │   ├── V001__...sql .. V010__...sql  # DDL fundacional (Issue #2)
-│   │   ├── V011__...sql .. V019__...sql  # Migraciones incrementales (Sprints 1, 2 y 3)
-│   │   └── undo/                         # Scripts reversibles U013 a U019
+│   │   ├── V011__...sql .. V020__...sql  # Migraciones incrementales (Sprints 1 a 4)
+│   │   └── undo/                         # Scripts reversibles U013 a U020
 │   └── scripts/
 │       ├── verify-migrations.ps1         # Verificador de migraciones (Windows PowerShell)
 │       ├── verify-migrations.sh          # Verificador de migraciones (Linux/CI)
-│       └── test-validation-queries.sql   # Suite de validación SQL e inmutabilidad WORM
+│       ├── test-validation-queries.sql   # Suite de validación SQL e inmutabilidad WORM
+│       └── test-forensic-audit.sql       # Pruebas SQL de la bitácora forense (Issue #17)
 ├── docker/
 │   ├── mosquitto/                        # Configuración mTLS, ACL por vehículo y scripts de certs locales
 │   └── postgres/00_init_roles_dev.sql    # Inicialización local de roles sin claves quemadas
@@ -232,6 +233,7 @@ npm run start:dev
 │   ├── config/env.validation.ts          # Esquema Joi de variables de entorno
 │   ├── common/
 │   │   ├── crypto/                       # AES-256-GCM, Blind Index HMAC, HashService, Vault
+│   │   ├── database/                     # Contexto de identidad hacia la sesión de PostgreSQL (Issue #17)
 │   │   ├── decorators/                   # @CurrentUser, @Roles, @Public, @IdempotencyKey
 │   │   ├── enums/                        # RoleEnum, CustodyStateEnum, TripStateEnum, AuditActionEnum
 │   │   ├── filters/                      # AllExceptionsFilter (sanitización de PII)

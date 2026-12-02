@@ -1,9 +1,12 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
+import { APP_INTERCEPTOR } from "@nestjs/core";
 import { envValidationSchema } from "@config/env.validation";
 
 // Módulo Transversal Criptográfico (ADR-002)
 import { CryptoModule } from "@common/crypto/crypto.module";
+// Contexto de identidad hacia la sesión de PostgreSQL (Issue #17)
+import { DbSessionContextInterceptor } from "@common/database/db-session-context.interceptor";
 
 // Módulos de Dominio (Sprints 1 al 4)
 import { AuthModule } from "./modules/auth/auth.module";
@@ -55,6 +58,10 @@ import { BillingModule } from "./modules/billing/billing.module";
     OfflineModule,
     AuditModule,
     BillingModule,
+  ],
+  providers: [
+    // Usuario, IP y User-Agent de cada petición hacia la sesión de BD (bitácora forense)
+    { provide: APP_INTERCEPTOR, useClass: DbSessionContextInterceptor },
   ],
 })
 export class AppModule {}

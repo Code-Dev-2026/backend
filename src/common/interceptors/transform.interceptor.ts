@@ -3,6 +3,7 @@ import {
   NestInterceptor,
   ExecutionContext,
   CallHandler,
+  StreamableFile,
 } from "@nestjs/common";
 import { Observable } from "rxjs";
 import { map } from "rxjs/operators";
@@ -17,21 +18,26 @@ export interface ResponseFormat<T> {
 @Injectable()
 export class TransformInterceptor<T> implements NestInterceptor<
   T,
-  ResponseFormat<T>
+  ResponseFormat<T> | StreamableFile
 > {
   intercept(
     context: ExecutionContext,
     next: CallHandler,
-  ): Observable<ResponseFormat<T>> {
+  ): Observable<ResponseFormat<T> | StreamableFile> {
     const statusCode = context.switchToHttp().getResponse().statusCode;
 
     return next.handle().pipe(
-      map((data) => ({
-        success: true,
-        statusCode,
-        timestamp: new Date().toISOString(),
-        data,
-      })),
+      // Los archivos binarios (p. ej. reportes PDF) se entregan sin envoltorio JSON.
+      map((data) =>
+        data instanceof StreamableFile
+          ? data
+          : {
+              success: true,
+              statusCode,
+              timestamp: new Date().toISOString(),
+              data,
+            },
+      ),
     );
   }
 }

@@ -1,6 +1,6 @@
 # Matriz de Trazabilidad — Issues #1 a #16 y #18
 
-Trazabilidad entre los issues implementados (Sprints 0, 1, 2 e issues #12–#16 del Sprint 3), los módulos del backend y su documentación técnica.
+Trazabilidad entre los issues implementados (Sprints 0, 1, 2, issues #12–#16 del Sprint 3 e issue #17 del Sprint 4), los módulos del backend y su documentación técnica.
 
 > **Fuera de alcance:** los issues `#17` y `#19` en adelante se documentan en sus propios PR.
 

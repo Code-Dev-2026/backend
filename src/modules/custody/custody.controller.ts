@@ -17,6 +17,7 @@ import {
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger";
+import { DEMO_IDS } from "@common/demo/demo-ids";
 import {
   AuthenticatedUser,
   CurrentUser,
@@ -126,7 +127,7 @@ export class CustodyController {
     summary:
       "Inicializar matrícula operativa de un estudiante en un viaje en estado NO_INICIADO",
   })
-  @ApiParam({ name: "tripId", description: "UUID del viaje" })
+  @ApiParam({ name: "tripId", example: DEMO_IDS.VIAJE_MANANA, description: "UUID del viaje" })
   @ApiResponse({
     status: 201,
     description: "Estudiante registrado en viaje_estudiante en estado NO_INICIADO.",
@@ -147,7 +148,7 @@ export class CustodyController {
   @ApiOperation({
     summary: "Consultar estados actuales de custodia de todos los estudiantes del viaje",
   })
-  @ApiParam({ name: "tripId", description: "UUID del viaje" })
+  @ApiParam({ name: "tripId", example: DEMO_IDS.VIAJE_MANANA, description: "UUID del viaje" })
   @ApiResponse({ status: 200, description: "Estados de custodia obtenidos." })
   async listTripCustody(@Param("tripId", ParseUUIDv7Pipe) tripId: string) {
     return this.custodyService.listTripCustody(tripId);
@@ -159,8 +160,8 @@ export class CustodyController {
     summary:
       "Consultar estado actual de custodia de un estudiante en un viaje y sus transiciones válidas",
   })
-  @ApiParam({ name: "tripId", description: "UUID del viaje" })
-  @ApiParam({ name: "studentId", description: "UUID del estudiante" })
+  @ApiParam({ name: "tripId", example: DEMO_IDS.VIAJE_MANANA, description: "UUID del viaje" })
+  @ApiParam({ name: "studentId", example: DEMO_IDS.ESTUDIANTE_1, description: "UUID del estudiante" })
   @ApiResponse({ status: 200, description: "Detalle de custodia obtenido." })
   @ApiResponse({ status: 404, description: "Matrícula en viaje no encontrada." })
   async getStudentTripCustody(
@@ -176,7 +177,7 @@ export class CustodyController {
     summary:
       "Consultar historial inmutable WORM encadenado SHA-256 de un viaje",
   })
-  @ApiParam({ name: "tripId", description: "UUID del viaje" })
+  @ApiParam({ name: "tripId", example: DEMO_IDS.VIAJE_MANANA, description: "UUID del viaje" })
   @ApiResponse({ status: 200, description: "Historial forense obtenido." })
   async getTripCustodyHistory(
     @Param("tripId", ParseUUIDv7Pipe) tripId: string,
@@ -190,7 +191,7 @@ export class CustodyController {
     summary:
       "Consultar historial inmutable WORM encadenado SHA-256 de un estudiante",
   })
-  @ApiParam({ name: "studentId", description: "UUID del estudiante" })
+  @ApiParam({ name: "studentId", example: DEMO_IDS.ESTUDIANTE_1, description: "UUID del estudiante" })
   @ApiResponse({ status: 200, description: "Historial forense obtenido." })
   async getStudentCustodyHistory(
     @Param("studentId", ParseUUIDv7Pipe) studentId: string,

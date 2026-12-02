@@ -14,18 +14,19 @@ import {
   Min,
 } from "class-validator";
 import { FsmCustodyState, TripDirection } from "../domain/custody.types";
+import { DEMO_IDS } from "@common/demo/demo-ids";
 
 export class TransitionCustodyDto {
   @ApiProperty({
     description: "UUID del viaje operativo",
-    example: "018e38d9-3f00-7200-a000-000000000030",
+    example: DEMO_IDS.VIAJE_MANANA,
   })
   @IsUUID()
   id_viaje!: string;
 
   @ApiProperty({
     description: "UUID del estudiante",
-    example: "018e38d9-3f00-7200-a000-0000000000a1",
+    example: DEMO_IDS.ESTUDIANTE_1,
   })
   @IsUUID()
   id_estudiante!: string;
@@ -86,7 +87,7 @@ export class TransitionCustodyDto {
 export class EnrollStudentTripDto {
   @ApiProperty({
     description: "UUID del estudiante a inicializar en el viaje",
-    example: "018e38d9-3f00-7200-a000-0000000000a1",
+    example: DEMO_IDS.ESTUDIANTE_3,
   })
   @IsUUID()
   id_estudiante!: string;

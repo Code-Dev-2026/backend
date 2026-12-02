@@ -16,6 +16,7 @@ import {
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger";
+import { DEMO_IDS } from "@common/demo/demo-ids";
 import { Response } from "express";
 import {
   AuthenticatedUser,
@@ -59,7 +60,11 @@ export class StudentsImportController {
           description:
             "CSV (UTF-8, separado por , o ;) o Excel .xlsx. Columnas: codigo_institucional, nombre_completo, documento_identidad, direccion, condiciones_medicas (opcional), grado.",
         },
-        id_colegio: { type: "string", format: "uuid" },
+        id_colegio: {
+          type: "string",
+          format: "uuid",
+          example: DEMO_IDS.COLEGIO,
+        },
       },
     },
   })

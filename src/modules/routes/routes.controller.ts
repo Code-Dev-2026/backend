@@ -18,6 +18,7 @@ import {
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger";
+import { DEMO_IDS } from "@common/demo/demo-ids";
 import { Roles } from "@common/decorators/roles.decorator";
 import { RoleEnum } from "@common/enums/role.enum";
 import { ParseUUIDv7Pipe } from "@common/pipes/parse-uuidv7.pipe";
@@ -89,7 +90,7 @@ export class RoutesController {
     summary:
       "Consultar ruta escolar con trazado GeoJSON y secuencia ordenada de paradas PostGIS GiST",
   })
-  @ApiParam({ name: "id", description: "UUID de la ruta escolar" })
+  @ApiParam({ name: "id", example: DEMO_IDS.RUTA_MANANA, description: "UUID de la ruta escolar" })
   @ApiResponse({ status: 200, description: "Detalle de la ruta obtenido." })
   @ApiResponse({ status: 404, description: "Ruta no encontrada." })
   getRoute(@Param("id", ParseUUIDv7Pipe) id: string) {
@@ -97,6 +98,7 @@ export class RoutesController {
   }
 
   @Patch(":id")
+  @ApiParam({ name: "id", example: DEMO_IDS.RUTA_MANANA })
   @Roles(...ROUTE_MANAGEMENT_ROLES)
   @ApiOperation({
     summary: "Actualizar definición o trazado de una ruta escolar",
@@ -111,6 +113,7 @@ export class RoutesController {
   }
 
   @Delete(":id")
+  @ApiParam({ name: "id", example: DEMO_IDS.RUTA_ELIMINABLE })
   @Roles(...ROUTE_MANAGEMENT_ROLES)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
@@ -127,6 +130,7 @@ export class RoutesController {
   }
 
   @Post(":id/stops")
+  @ApiParam({ name: "id", example: DEMO_IDS.RUTA_TARDE })
   @Roles(...ROUTE_MANAGEMENT_ROLES)
   @ApiOperation({
     summary:
@@ -145,6 +149,7 @@ export class RoutesController {
   }
 
   @Get(":id/stops")
+  @ApiParam({ name: "id", example: DEMO_IDS.RUTA_MANANA })
   @Roles(...ROUTE_READ_ROLES)
   @ApiOperation({ summary: "Listar paradas de una ruta en orden secuencial" })
   @ApiResponse({ status: 200, description: "Paradas ordenadas obtenidas." })
@@ -153,6 +158,8 @@ export class RoutesController {
   }
 
   @Patch(":id/stops/:stopId")
+  @ApiParam({ name: "stopId", example: DEMO_IDS.PARADA_2 })
+  @ApiParam({ name: "id", example: DEMO_IDS.RUTA_MANANA })
   @Roles(...ROUTE_MANAGEMENT_ROLES)
   @ApiOperation({ summary: "Actualizar parada o geocerca perimetral" })
   @ApiResponse({ status: 200, description: "Parada actualizada." })
@@ -166,6 +173,8 @@ export class RoutesController {
   }
 
   @Delete(":id/stops/:stopId")
+  @ApiParam({ name: "stopId", example: DEMO_IDS.PARADA_TARDE_3 })
+  @ApiParam({ name: "id", example: DEMO_IDS.RUTA_TARDE })
   @Roles(...ROUTE_MANAGEMENT_ROLES)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: "Eliminar parada de una ruta" })
@@ -179,6 +188,7 @@ export class RoutesController {
   }
 
   @Post(":id/assignments")
+  @ApiParam({ name: "id", example: DEMO_IDS.RUTA_MANANA })
   @Roles(...ROUTE_MANAGEMENT_ROLES)
   @ApiOperation({
     summary:
@@ -205,6 +215,7 @@ export class RoutesController {
   }
 
   @Get(":id/assignments")
+  @ApiParam({ name: "id", example: DEMO_IDS.RUTA_MANANA })
   @Roles(...ROUTE_MANAGEMENT_ROLES, RoleEnum.MONITORA)
   @ApiOperation({
     summary: "Listar asignaciones activas de estudiantes en una ruta",
@@ -215,6 +226,8 @@ export class RoutesController {
   }
 
   @Delete(":id/assignments/:assignmentId")
+  @ApiParam({ name: "assignmentId", example: DEMO_IDS.ASIGNACION })
+  @ApiParam({ name: "id", example: DEMO_IDS.RUTA_MANANA })
   @Roles(...ROUTE_MANAGEMENT_ROLES)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: "Desactivar asignación de estudiante en ruta" })

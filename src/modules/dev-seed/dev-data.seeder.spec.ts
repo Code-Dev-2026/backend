@@ -9,6 +9,7 @@ import { StudentsService } from "../students/students.service";
 import { DEV_ROUTES, DEV_SEED_ROLES, DEV_STUDENTS } from "./dev-data.fixtures";
 import { DevSeedModule } from "./dev-seed.module";
 import { DevDataSeeder } from "./dev-data.seeder";
+import { DemoScenario } from "./demo-scenario";
 import { UsersService } from "../auth/users.service";
 
 const ADMIN = {
@@ -84,6 +85,7 @@ describe("DevDataSeeder", () => {
       users as unknown as UsersService,
       students as unknown as StudentsService,
       routes as unknown as RoutesService,
+      new DemoScenario(),
     ).onApplicationBootstrap();
     expect(users.create).not.toHaveBeenCalled();
     expect(students.create).not.toHaveBeenCalled();

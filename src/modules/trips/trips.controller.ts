@@ -1,6 +1,8 @@
 import { Controller, Post, Body, Patch, Param } from "@nestjs/common";
-import { ApiTags, ApiOperation, ApiResponse } from "@nestjs/swagger";
-import { TripsService, DispatchTripDto } from "./trips.service";
+import { ApiTags, ApiOperation, ApiResponse, ApiParam } from "@nestjs/swagger";
+import { DEMO_IDS } from "@common/demo/demo-ids";
+import { TripsService } from "./trips.service";
+import { DispatchTripDto } from "./dto/dispatch-trip.dto";
 import { ParseUUIDv7Pipe } from "@common/pipes/parse-uuidv7.pipe";
 
 @ApiTags("Viajes y Monitoreo Operativo (Sprint 2)")
@@ -18,12 +20,14 @@ export class TripsController {
   }
 
   @Patch(":id/start")
+  @ApiParam({ name: "id", example: DEMO_IDS.VIAJE_MANANA })
   @ApiOperation({ summary: "Iniciar recorrido en ruta" })
   async startTrip(@Param("id", ParseUUIDv7Pipe) id: string) {
     return this.tripsService.startTrip(id);
   }
 
   @Patch(":id/finish")
+  @ApiParam({ name: "id", example: DEMO_IDS.VIAJE_MANANA })
   @ApiOperation({
     summary:
       "Finalizar recorrido en ruta (FINALIZADO), bloqueando cierre si hay menores A_BORDO_VEHICULO (Issue #7)",

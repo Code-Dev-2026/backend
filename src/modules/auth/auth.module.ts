@@ -85,6 +85,6 @@ function resolveJwtSecret(config: ConfigService): string {
     { provide: APP_GUARD, useClass: RolesGuard },
     { provide: APP_GUARD, useClass: AppMfaGuard },
   ],
-  exports: [AuthService, UsersService, TokenService],
+  exports: [AuthService, UsersService, TokenService, USER_REPOSITORY],
 })
 export class AuthModule {}

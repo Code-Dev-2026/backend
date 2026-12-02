@@ -1,5 +1,6 @@
 import { Controller, Get, Param } from "@nestjs/common";
-import { ApiTags, ApiOperation, ApiResponse } from "@nestjs/swagger";
+import { ApiTags, ApiOperation, ApiResponse, ApiParam } from "@nestjs/swagger";
+import { DEMO_IDS } from "@common/demo/demo-ids";
 import { BillingIsolationService } from "./billing-isolation.service";
 import { ParseUUIDv7Pipe } from "@common/pipes/parse-uuidv7.pipe";
 
@@ -11,6 +12,7 @@ export class BillingIsolationController {
   ) {}
 
   @Get("student/:id/status")
+  @ApiParam({ name: "id", example: DEMO_IDS.ESTUDIANTE_1 })
   @ApiOperation({
     summary:
       "Consultar estado contable con inmunidad operativa estricta garantizada para el menor (RN-05)",

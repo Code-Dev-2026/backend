@@ -17,6 +17,7 @@ import {
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger";
+import { DEMO_IDS } from "@common/demo/demo-ids";
 import {
   AuthenticatedUser,
   CurrentUser,
@@ -89,7 +90,7 @@ export class JudicialAlertsController {
     summary:
       "Consultar alertas judiciales de un estudiante (documento enmascarado; sin caché HTTP)",
   })
-  @ApiParam({ name: "studentId", description: "UUID del estudiante" })
+  @ApiParam({ name: "studentId", example: DEMO_IDS.ESTUDIANTE_4, description: "UUID del estudiante" })
   @ApiResponse({
     status: 200,
     description: "Listado de alertas judiciales del estudiante.",
@@ -138,7 +139,7 @@ export class JudicialAlertsController {
     summary:
       "Desactivar (soft-delete auditable) una alerta judicial por levantamiento oficial de medida cautelar",
   })
-  @ApiParam({ name: "alertId", description: "UUID de la alerta judicial" })
+  @ApiParam({ name: "alertId", example: DEMO_IDS.ALERTA_JUDICIAL, description: "UUID de la alerta judicial" })
   @ApiResponse({
     status: 200,
     description: "Alerta judicial marcada como inactiva (eliminado_soft = true).",

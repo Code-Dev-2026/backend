@@ -1,5 +1,6 @@
 import { Controller, Get, Param } from "@nestjs/common";
-import { ApiTags, ApiOperation, ApiResponse } from "@nestjs/swagger";
+import { ApiTags, ApiOperation, ApiResponse, ApiParam } from "@nestjs/swagger";
+import { DEMO_IDS } from "@common/demo/demo-ids";
 import { TransportCompaniesService } from "./transport-companies.service";
 
 @ApiTags("Empresas Transportadoras y Flota (Sprint 1)")
@@ -28,6 +29,7 @@ export class TransportCompaniesController {
   }
 
   @Get("fleet/:id")
+  @ApiParam({ name: "id", example: DEMO_IDS.VEHICULO })
   @ApiOperation({ summary: "Consultar vehículo específico por ID" })
   async getVehicle(@Param("id") id: string) {
     return this.transportCompaniesService.getVehicleById(id);

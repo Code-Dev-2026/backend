@@ -23,6 +23,7 @@ import {
   IsGeoJsonPoint,
   IsGeoJsonPolygon,
 } from "./geojson.dto";
+import { DEMO_IDS } from "@common/demo/demo-ids";
 
 const TIME_HH_MM_SS_REGEX = /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/;
 
@@ -137,7 +138,7 @@ export class CreateStopDto {
   @MaxLength(100)
   nombre!: string;
 
-  @ApiProperty({ example: 1, minimum: 1 })
+  @ApiProperty({ example: 4, minimum: 1 })
   @Type(() => Number)
   @IsInt()
   @Min(1, { message: "orden_secuencia debe ser mayor o igual a 1." })
@@ -220,15 +221,15 @@ export class UpdateStopDto {
 }
 
 export class CreateRouteAssignmentDto {
-  @ApiProperty({ example: "018e38d9-3f00-7200-a000-0000000000a1" })
+  @ApiProperty({ example: DEMO_IDS.ESTUDIANTE_2 })
   @IsUUID("all", { message: "id_estudiante debe ser un UUID válido." })
   id_estudiante!: string;
 
-  @ApiProperty({ example: "018e38d9-3f00-7200-a000-000000000021" })
+  @ApiProperty({ example: DEMO_IDS.PARADA_1 })
   @IsUUID("all", { message: "id_parada_subida debe ser un UUID válido." })
   id_parada_subida!: string;
 
-  @ApiProperty({ example: "018e38d9-3f00-7200-a000-000000000023" })
+  @ApiProperty({ example: DEMO_IDS.PARADA_3 })
   @IsUUID("all", { message: "id_parada_bajada debe ser un UUID válido." })
   id_parada_bajada!: string;
 

@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import { DEMO_IDS } from "@common/demo/demo-ids";
 import { Type } from "class-transformer";
 import {
   IsBoolean,
@@ -69,7 +70,7 @@ export class RegisterBoardingDto {
 
   @ApiPropertyOptional({
     description: "UUID opcional de la parada de abordaje",
-    example: "018e38d9-3f00-7200-a000-000000000201",
+    example: DEMO_IDS.PARADA_1,
   })
   @IsOptional()
   @IsUUID()

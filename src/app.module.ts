@@ -22,7 +22,7 @@ import { RealtimeModule } from "./modules/realtime/realtime.module";
 import { NotificationsModule } from "./modules/notifications/notifications.module";
 import { OfflineModule } from "./modules/offline/offline.module";
 import { AuditModule } from "./modules/audit/audit.module";
-import { BillingIsolationModule } from "./modules/billing-isolation/billing-isolation.module";
+import { BillingModule } from "./modules/billing/billing.module";
 
 @Module({
   imports: [
@@ -54,7 +54,7 @@ import { BillingIsolationModule } from "./modules/billing-isolation/billing-isol
     // Sprint 4
     OfflineModule,
     AuditModule,
-    BillingIsolationModule,
+    BillingModule,
   ],
 })
 export class AppModule {}

@@ -1,4 +1,9 @@
-import { Controller, Get, INestApplication, ValidationPipe } from "@nestjs/common";
+import {
+  Controller,
+  Get,
+  INestApplication,
+  ValidationPipe,
+} from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { JwtService } from "@nestjs/jwt";
 import { Test } from "@nestjs/testing";
@@ -7,14 +12,20 @@ import { CryptoModule } from "../src/common/crypto/crypto.module";
 import { Roles } from "../src/common/decorators/roles.decorator";
 import { RoleEnum } from "../src/common/enums/role.enum";
 import { AuthModule } from "../src/modules/auth/auth.module";
-import { IPasswordHasher, PASSWORD_HASHER } from "../src/modules/auth/domain/password-hasher.interface";
+import {
+  IPasswordHasher,
+  PASSWORD_HASHER,
+} from "../src/modules/auth/domain/password-hasher.interface";
 import { USER_REPOSITORY } from "../src/modules/auth/domain/user.repository";
 import { InMemoryUserRepository } from "../src/modules/auth/infrastructure/in-memory-user.repository";
-import { base32Decode, generateTotp } from "../src/modules/auth/infrastructure/totp";
-import { OtpMfaService } from "../src/modules/auth/otp-mfa.service";
 import { TokenService } from "../src/modules/auth/token.service";
+import {
+  MAIL_TRANSPORT,
+  MailMessage,
+  MailTransport,
+} from "../src/modules/mailer/mailer.service";
 
-/** Rutas de sondeo SOLO para esta prueba: ejercitan los guards globales. */
+/** Rutas de sondeo SOLO para esta prueba: ejercitan los guards globales (ASVS V1.1). */
 @Controller("probe")
 class ProbeController {
   @Get("coordinacion")
@@ -27,6 +38,26 @@ class ProbeController {
   @Roles(RoleEnum.ACUDIENTE)
   acudiente() {
     return { ok: true };
+  }
+}
+
+class CapturingMailTransport implements MailTransport {
+  readonly sent: Array<MailMessage & { from: string }> = [];
+
+  async sendMail(message: MailMessage & { from: string }): Promise<void> {
+    this.sent.push(message);
+  }
+
+  lastOtpFor(email: string): string {
+    const msg = [...this.sent].reverse().find((m) => m.to === email);
+    if (!msg) {
+      throw new Error(`No se capturo ningun correo OTP para ${email}`);
+    }
+    const match = /\b(\d{6})\b/.exec(msg.text);
+    if (!match) {
+      throw new Error(`No se hallo codigo OTP de 6 digitos en correo para ${email}`);
+    }
+    return match[1];
   }
 }
 
@@ -50,19 +81,30 @@ describe("Auth (e2e)", () => {
   let app: INestApplication;
   let jwt: JwtService;
   let tokens: TokenService;
-  let totpSecret: Buffer;
+  let mailTransport: CapturingMailTransport;
 
   const http = () => request(app.getHttpServer());
 
-  const loginAcudiente = () =>
-    http().post("/auth/login").send({ email: acudiente.email, password: PASSWORD });
-
-  const loginCoordinadora = () =>
-    http()
+  const loginAs = async (email: string) => {
+    const login = await http()
       .post("/auth/login")
-      .send({ email: coordinadora.email, password: PASSWORD });
+      .send({ email, password: PASSWORD })
+      .expect(200);
+    const code = mailTransport.lastOtpFor(email);
+    const verify = await http()
+      .post("/auth/verify-otp")
+      .send({ mfaToken: login.body.mfaToken, code })
+      .expect(200);
+    return verify.body as {
+      accessToken: string;
+      refreshToken: string;
+      expiresIn: number;
+    };
+  };
 
   beforeAll(async () => {
+    mailTransport = new CapturingMailTransport();
+
     const moduleRef = await Test.createTestingModule({
       imports: [
         ConfigModule.forRoot({
@@ -79,7 +121,10 @@ describe("Auth (e2e)", () => {
         AuthModule,
       ],
       controllers: [ProbeController],
-    }).compile();
+    })
+      .overrideProvider(MAIL_TRANSPORT)
+      .useValue(mailTransport)
+      .compile();
 
     app = moduleRef.createNestApplication();
     app.useGlobalPipes(
@@ -99,11 +144,6 @@ describe("Auth (e2e)", () => {
     const password_hash = await hasher.hash(PASSWORD);
     users.add({ ...acudiente, password_hash });
     users.add({ ...coordinadora, password_hash });
-
-    const enrollment = await app
-      .get(OtpMfaService)
-      .enroll(coordinadora.id_usuario, coordinadora.email);
-    totpSecret = base32Decode(enrollment.secretBase32);
   }, 30_000);
 
   afterAll(async () => {
@@ -111,33 +151,49 @@ describe("Auth (e2e)", () => {
   });
 
   describe("POST /auth/login", () => {
-    it("un rol sin MFA recibe Access Token y Refresh Token", async () => {
-      const res = await loginAcudiente().expect(200);
-
-      expect(res.body.requiresMfa).toBe(false);
-      expect(res.body.accessToken).toEqual(expect.any(String));
-      expect(res.body.refreshToken).toEqual(expect.any(String));
-      expect(res.body.expiresIn).toBe(900);
-    });
-
-    it("un rol directivo recibe solo token provisional y desafío OTP", async () => {
-      const res = await loginCoordinadora().expect(200);
+    it("emite token provisional y desafio EMAIL_OTP de 6 digitos para cualquier rol", async () => {
+      const res = await http()
+        .post("/auth/login")
+        .send({ email: acudiente.email, password: PASSWORD })
+        .expect(200);
 
       expect(res.body.requiresMfa).toBe(true);
       expect(res.body.mfaToken).toEqual(expect.any(String));
-      expect(res.body.mfaChallenge).toEqual({ type: "TOTP", digits: 6 });
+      expect(res.body.mfaChallenge).toEqual({
+        type: "EMAIL_OTP",
+        digits: 6,
+        destination: "ac***@correo.co",
+      });
+      expect(res.body.expiresIn).toBe(300);
       expect(res.body.accessToken).toBeUndefined();
       expect(res.body.refreshToken).toBeUndefined();
     });
 
-    it("rechaza una contraseña incorrecta con 401", async () => {
+    it("un rol directivo recibe token provisional y desafio EMAIL_OTP enmascarado", async () => {
+      const res = await http()
+        .post("/auth/login")
+        .send({ email: coordinadora.email, password: PASSWORD })
+        .expect(200);
+
+      expect(res.body.requiresMfa).toBe(true);
+      expect(res.body.mfaToken).toEqual(expect.any(String));
+      expect(res.body.mfaChallenge).toEqual({
+        type: "EMAIL_OTP",
+        digits: 6,
+        destination: "co***@sanbenito.edu.co",
+      });
+      expect(res.body.accessToken).toBeUndefined();
+      expect(res.body.refreshToken).toBeUndefined();
+    });
+
+    it("rechaza una contrasena incorrecta con 401", async () => {
       await http()
         .post("/auth/login")
         .send({ email: acudiente.email, password: "IncorrectaXYZ#1" })
         .expect(401);
     });
 
-    it("rechaza un cuerpo inválido con 400", async () => {
+    it("rechaza un cuerpo invalido con 400", async () => {
       await http()
         .post("/auth/login")
         .send({ email: "no-es-un-correo" })
@@ -145,47 +201,58 @@ describe("Auth (e2e)", () => {
     });
   });
 
-  describe("POST /auth/mfa/verify", () => {
-    it("con el código OTP correcto emite el Access Token y abre rutas del rol", async () => {
-      const login = await loginCoordinadora().expect(200);
+  describe("POST /auth/verify-otp", () => {
+    it("con el codigo OTP correcto emite Access Token y Refresh Token y abre rutas del rol", async () => {
+      const login = await http()
+        .post("/auth/login")
+        .send({ email: coordinadora.email, password: PASSWORD })
+        .expect(200);
+      const code = mailTransport.lastOtpFor(coordinadora.email);
 
       const verify = await http()
-        .post("/auth/mfa/verify")
-        .send({
-          mfaToken: login.body.mfaToken,
-          code: generateTotp(totpSecret),
-        })
+        .post("/auth/verify-otp")
+        .send({ mfaToken: login.body.mfaToken, code })
         .expect(200);
 
       expect(verify.body.accessToken).toEqual(expect.any(String));
       expect(verify.body.refreshToken).toEqual(expect.any(String));
+      expect(verify.body.expiresIn).toBe(900);
 
       await http()
         .get("/probe/coordinacion")
         .set("Authorization", `Bearer ${verify.body.accessToken}`)
         .expect(200);
+
+      // El codigo OTP es de un solo uso
+      await http()
+        .post("/auth/verify-otp")
+        .send({ mfaToken: login.body.mfaToken, code })
+        .expect(401);
     });
 
-    it("con un código OTP inválido responde 401", async () => {
-      const login = await loginCoordinadora().expect(200);
-      const valid = generateTotp(totpSecret);
+    it("con un codigo OTP invalido responde 401", async () => {
+      const login = await http()
+        .post("/auth/login")
+        .send({ email: coordinadora.email, password: PASSWORD })
+        .expect(200);
+      const valid = mailTransport.lastOtpFor(coordinadora.email);
       const wrong = valid === "000000" ? "000001" : "000000";
 
       await http()
-        .post("/auth/mfa/verify")
+        .post("/auth/verify-otp")
         .send({ mfaToken: login.body.mfaToken, code: wrong })
         .expect(401);
     });
 
-    it("con un token provisional inválido responde 401", async () => {
+    it("con un token provisional invalido responde 401", async () => {
       await http()
-        .post("/auth/mfa/verify")
+        .post("/auth/verify-otp")
         .send({ mfaToken: "no.es.jwt", code: "123456" })
         .expect(401);
     });
   });
 
-  describe("endpoints protegidos (guards globales)", () => {
+  describe("endpoints protegidos (guards globales ASVS V1.1)", () => {
     it("sin token responde 401", async () => {
       await http().get("/probe/acudiente").expect(401);
     });
@@ -196,7 +263,7 @@ describe("Auth (e2e)", () => {
           sub: acudiente.id_usuario,
           email: acudiente.email,
           roles: acudiente.roles,
-          mfa: false,
+          mfa: true,
           typ: "access",
         },
         { expiresIn: "-10s" },
@@ -209,8 +276,8 @@ describe("Auth (e2e)", () => {
     });
 
     it("con un token manipulado responde 401", async () => {
-      const login = await loginAcudiente().expect(200);
-      const [header, , signature] = login.body.accessToken.split(".");
+      const session = await loginAs(acudiente.email);
+      const [header, , signature] = session.accessToken.split(".");
       const forged = Buffer.from(
         JSON.stringify({
           sub: acudiente.id_usuario,
@@ -228,7 +295,10 @@ describe("Auth (e2e)", () => {
     });
 
     it("el token provisional MFA no sirve como Access Token", async () => {
-      const login = await loginCoordinadora().expect(200);
+      const login = await http()
+        .post("/auth/login")
+        .send({ email: coordinadora.email, password: PASSWORD })
+        .expect(200);
 
       await http()
         .get("/probe/coordinacion")
@@ -237,20 +307,20 @@ describe("Auth (e2e)", () => {
     });
 
     it("RBAC: un rol sin permiso recibe 403", async () => {
-      const login = await loginAcudiente().expect(200);
+      const session = await loginAs(acudiente.email);
 
       await http()
         .get("/probe/coordinacion")
-        .set("Authorization", `Bearer ${login.body.accessToken}`)
+        .set("Authorization", `Bearer ${session.accessToken}`)
         .expect(403);
     });
 
     it("RBAC: un rol con permiso recibe 200", async () => {
-      const login = await loginAcudiente().expect(200);
+      const session = await loginAs(acudiente.email);
 
       await http()
         .get("/probe/acudiente")
-        .set("Authorization", `Bearer ${login.body.accessToken}`)
+        .set("Authorization", `Bearer ${session.accessToken}`)
         .expect(200);
     });
 
@@ -273,8 +343,8 @@ describe("Auth (e2e)", () => {
 
   describe("POST /auth/refresh", () => {
     it("rota el refresh token y revoca la familia si se reutiliza", async () => {
-      const login = await loginAcudiente().expect(200);
-      const first = login.body.refreshToken;
+      const session = await loginAs(acudiente.email);
+      const first = session.refreshToken;
 
       const renewed = await http()
         .post("/auth/refresh")
@@ -284,9 +354,12 @@ describe("Auth (e2e)", () => {
       expect(renewed.body.accessToken).toEqual(expect.any(String));
 
       // Reusar el token ya consumido = posible robo
-      await http().post("/auth/refresh").send({ refreshToken: first }).expect(401);
+      await http()
+        .post("/auth/refresh")
+        .send({ refreshToken: first })
+        .expect(401);
 
-      // La familia entera quedó revocada, incluido el token legítimo
+      // La familia entera quedo revocada, incluido el token legitimo
       await http()
         .post("/auth/refresh")
         .send({ refreshToken: renewed.body.refreshToken })
@@ -300,7 +373,7 @@ describe("Auth (e2e)", () => {
         .expect(401);
     });
 
-    it("rechaza un cuerpo vacío con 400", async () => {
+    it("rechaza un cuerpo vacio con 400", async () => {
       await http().post("/auth/refresh").send({}).expect(400);
     });
   });

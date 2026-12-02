@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import { DEMO_IDS } from "@common/demo/demo-ids";
 import { Type } from "class-transformer";
 import {
   IsBoolean,
@@ -63,6 +64,8 @@ export class RegisterDisembarkDto {
   @ApiPropertyOptional({
     description:
       "Blind index HMAC-SHA256 (64 hex) alternativo cuando el cliente móvil precalcula o reenvía índice",
+    nullable: true,
+    example: null,
   })
   @IsOptional()
   @IsString()
@@ -72,6 +75,8 @@ export class RegisterDisembarkDto {
   @ApiPropertyOptional({
     description:
       "UUID opcional del receptor (id_acudiente o id_autorizado) para doble cotejo de identidad",
+    nullable: true,
+    example: null,
   })
   @IsOptional()
   @IsUUID()
@@ -105,6 +110,8 @@ export class RegisterDisembarkDto {
 
   @ApiPropertyOptional({
     description: "URL opcional de evidencia fotográfica de entrega",
+    nullable: true,
+    example: null,
   })
   @IsOptional()
   @IsString()
@@ -114,7 +121,8 @@ export class RegisterDisembarkDto {
   @ApiPropertyOptional({
     description:
       "Observaciones obligatorias recomendadas cuando se reporta DESEMBARQUE_FALLIDO_RETORNO",
-    example: "Ningún adulto autorizado compareció en el domicilio tras 5 minutos.",
+    nullable: true,
+    example: null,
   })
   @IsOptional()
   @IsString()
@@ -132,6 +140,8 @@ export class RegisterDisembarkDto {
   @ApiPropertyOptional({
     description:
       "Clave idempotente opcional (también aceptada vía cabecera X-Idempotency-Key)",
+    nullable: true,
+    example: null,
   })
   @IsOptional()
   @IsString()
@@ -142,7 +152,7 @@ export class RegisterDisembarkDto {
 export class FinalizeSchoolCustodyDto {
   @ApiProperty({
     description: "UUID del viaje en estado EN_CURSO que retorna al colegio",
-    example: "018e38d9-3f00-7200-a000-000000000501",
+    example: DEMO_IDS.VIAJE_TARDE,
   })
   @IsUUID()
   id_viaje!: string;
@@ -150,7 +160,7 @@ export class FinalizeSchoolCustodyDto {
   @ApiProperty({
     description:
       "UUID del estudiante en estado RETORNO_SEDE_POR_FALLA_ENTREGA recibido en sede",
-    example: "018e38d9-3f00-7200-a000-000000001001",
+    example: DEMO_IDS.ESTUDIANTE_2,
   })
   @IsUUID()
   id_estudiante!: string;
@@ -185,6 +195,8 @@ export class FinalizeSchoolCustodyDto {
   @ApiPropertyOptional({
     description:
       "Clave idempotente opcional (también aceptada vía cabecera X-Idempotency-Key)",
+    nullable: true,
+    example: null,
   })
   @IsOptional()
   @IsString()

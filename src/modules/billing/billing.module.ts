@@ -33,5 +33,7 @@ import { PostgresBillingRepository } from "./infrastructure/postgres-billing.rep
     { provide: BILLING_CLOCK, useValue: () => new Date() },
     BillingService,
   ],
+  // Solo para los datos de prueba (DevSeedModule); ningún módulo logístico lo importa.
+  exports: [BillingService],
 })
 export class BillingModule {}

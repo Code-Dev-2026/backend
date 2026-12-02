@@ -14,6 +14,7 @@ import {
 } from "class-validator";
 import { ZoneType } from "../domain/route.entity";
 import { GeoJsonPolygonDto, IsGeoJsonPolygon } from "./geojson.dto";
+import { DEMO_IDS } from "@common/demo/demo-ids";
 
 export class CreateGeofenceZoneDto {
   @ApiPropertyOptional({ example: "PERIMETRO-PEREIRA-CENTRO" })
@@ -146,7 +147,7 @@ export class NearbyStopsQueryDto {
 
   @ApiPropertyOptional({
     description: "Filtro opcional por ruta escolar",
-    example: "018e38d9-3f00-7200-a000-000000000020",
+    example: DEMO_IDS.RUTA_MANANA,
   })
   @IsOptional()
   @IsUUID("all")

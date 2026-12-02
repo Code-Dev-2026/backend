@@ -1,5 +1,6 @@
 import { Controller, Get, Param } from "@nestjs/common";
-import { ApiTags, ApiOperation, ApiResponse } from "@nestjs/swagger";
+import { ApiTags, ApiOperation, ApiResponse, ApiParam } from "@nestjs/swagger";
+import { DEMO_IDS } from "@common/demo/demo-ids";
 import { SchoolsService } from "./schools.service";
 
 @ApiTags("Instituciones Educativas (Sprint 1)")
@@ -18,6 +19,7 @@ export class SchoolsController {
   }
 
   @Get(":id")
+  @ApiParam({ name: "id", example: DEMO_IDS.COLEGIO })
   @ApiOperation({ summary: "Consultar colegio por ID" })
   async getById(@Param("id") id: string) {
     return this.schoolsService.findById(id);

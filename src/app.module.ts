@@ -28,6 +28,7 @@ import { NotificationsModule } from "./modules/notifications/notifications.modul
 import { OfflineModule } from "./modules/offline/offline.module";
 import { AuditModule } from "./modules/audit/audit.module";
 import { BillingModule } from "./modules/billing/billing.module";
+import { DevSeedModule } from "./modules/dev-seed/dev-seed.module";
 
 @Module({
   imports: [
@@ -62,6 +63,8 @@ import { BillingModule } from "./modules/billing/billing.module";
     OfflineModule,
     AuditModule,
     BillingModule,
+    // Datos de prueba (solo desarrollo, DEV_SEED_DATA=true)
+    DevSeedModule,
   ],
   providers: [
     // Usuario, IP, User-Agent y roles de cada petición hacia la sesión de BD

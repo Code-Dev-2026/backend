@@ -70,6 +70,6 @@ const usePostgres = (config: ConfigService) =>
     },
     OfflineSyncProcessor,
   ],
-  exports: [OfflineSyncProcessor],
+  exports: [OfflineSyncProcessor, DEVICE_REGISTRY],
 })
 export class OfflineModule {}

@@ -9,11 +9,12 @@ import {
   MaxLength,
   MinLength,
 } from "class-validator";
+import { DEMO_IDS } from "@common/demo/demo-ids";
 
 export class CreateJudicialAlertDto {
   @ApiProperty({
     description: "UUID del estudiante protegido por la medida cautelar",
-    example: "018e38d9-3f00-7200-a000-000000001001",
+    example: DEMO_IDS.ESTUDIANTE_4,
   })
   @IsUUID()
   id_estudiante!: string;
@@ -82,7 +83,7 @@ export class CreateJudicialAlertDto {
 export class VerifyJudicialAlertDto {
   @ApiProperty({
     description: "UUID del estudiante a entregar",
-    example: "018e38d9-3f00-7200-a000-000000001001",
+    example: DEMO_IDS.ESTUDIANTE_4,
   })
   @IsUUID()
   id_estudiante!: string;
@@ -100,6 +101,8 @@ export class VerifyJudicialAlertDto {
   @ApiPropertyOptional({
     description:
       "Blind index HMAC-SHA256 (64 hex) alternativo para consulta determinista directa",
+    nullable: true,
+    example: null,
   })
   @IsOptional()
   @IsString()
@@ -113,7 +116,7 @@ export class VerifyJudicialAlertDto {
 export class DeactivateJudicialAlertDto {
   @ApiPropertyOptional({
     description: "UUID del coordinador que autoriza el levantamiento en sistema",
-    example: "018e38d9-3f00-7200-a000-000000009001",
+    example: DEMO_IDS.COORDINADORA,
   })
   @IsOptional()
   @IsUUID()

@@ -15,9 +15,11 @@ import {
 import {
   ApiBearerAuth,
   ApiOperation,
+  ApiParam,
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger";
+import { DEMO_IDS } from "@common/demo/demo-ids";
 import { Roles } from "@common/decorators/roles.decorator";
 import { RoleEnum } from "@common/enums/role.enum";
 import { ParseUUIDv7Pipe } from "@common/pipes/parse-uuidv7.pipe";
@@ -66,6 +68,7 @@ export class BillingController {
 
   @Get("estudiantes/:id_estudiante/estado-cuenta")
   @ApiOperation({ summary: "Estado de cuenta del estudiante (cartera recalculada y facturas)" })
+  @ApiParam({ name: "id_estudiante", example: DEMO_IDS.ESTUDIANTE_1 })
   @ApiResponse({ status: 404, description: "Sin cartera abierta." })
   estadoCuenta(@Param("id_estudiante", ParseUUIDv7Pipe) id: string) {
     return this.run(() => this.billing.estadoCuenta(id));

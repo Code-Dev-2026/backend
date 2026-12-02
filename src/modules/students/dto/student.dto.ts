@@ -11,12 +11,13 @@ import {
   MaxLength,
   Min,
 } from "class-validator";
+import { DEMO_DOCS, DEMO_IDS } from "@common/demo/demo-ids";
 
 /** Documento: dígitos/letras, admite puntos, guiones y espacios de formato. */
 const DOCUMENTO_REGEX = /^[0-9A-Za-z][0-9A-Za-z.\- ]{4,24}$/;
 
 export class CreateStudentDto {
-  @ApiProperty({ example: "018e38d9-3f00-7200-a000-0000000000c1" })
+  @ApiProperty({ example: DEMO_IDS.COLEGIO })
   @IsUUID("all", { message: "id_colegio debe ser un UUID válido." })
   id_colegio!: string;
 
@@ -63,7 +64,7 @@ export class CreateStudentDto {
  * que el documento no quede en logs de acceso, proxies ni historial.
  */
 export class SearchStudentByDocumentDto {
-  @ApiProperty({ example: "1088123456" })
+  @ApiProperty({ example: DEMO_DOCS.ESTUDIANTE_1 })
   @IsString()
   @Matches(DOCUMENTO_REGEX, {
     message: "El documento de identidad no tiene un formato válido.",

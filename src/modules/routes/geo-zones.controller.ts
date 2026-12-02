@@ -14,8 +14,8 @@ import {
   ApiBearerAuth,
   ApiOperation,
   ApiResponse,
-  ApiTags,
-} from "@nestjs/swagger";
+  ApiTags, ApiParam } from "@nestjs/swagger";
+import { DEMO_IDS } from "@common/demo/demo-ids";
 import { Roles } from "@common/decorators/roles.decorator";
 import { RoleEnum } from "@common/enums/role.enum";
 import { ParseUUIDv7Pipe } from "@common/pipes/parse-uuidv7.pipe";
@@ -85,6 +85,7 @@ export class GeoZonesController {
   }
 
   @Get("zones/:id")
+  @ApiParam({ name: "id", example: DEMO_IDS.ZONA })
   @Roles(...GEO_READ_ROLES)
   @ApiOperation({ summary: "Consultar una zona geográfica por UUID" })
   @ApiResponse({ status: 200, description: "Zona encontrada." })
@@ -94,6 +95,7 @@ export class GeoZonesController {
   }
 
   @Patch("zones/:id")
+  @ApiParam({ name: "id", example: DEMO_IDS.ZONA })
   @Roles(...GEO_MANAGEMENT_ROLES)
   @ApiOperation({ summary: "Actualizar zona geográfica o geocerca" })
   @ApiResponse({ status: 200, description: "Zona actualizada." })
@@ -106,6 +108,7 @@ export class GeoZonesController {
   }
 
   @Delete("zones/:id")
+  @ApiParam({ name: "id", example: DEMO_IDS.ZONA_ELIMINABLE })
   @Roles(...GEO_MANAGEMENT_ROLES)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: "Eliminar zona geográfica" })
@@ -186,6 +189,7 @@ export class GeoZonesController {
   }
 
   @Post("proximity/stops/:stopId/contains")
+  @ApiParam({ name: "stopId", example: DEMO_IDS.PARADA_1 })
   @HttpCode(HttpStatus.OK)
   @Roles(...GEO_READ_ROLES)
   @ApiOperation({

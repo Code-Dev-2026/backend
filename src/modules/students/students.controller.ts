@@ -13,8 +13,8 @@ import {
   ApiBearerAuth,
   ApiOperation,
   ApiResponse,
-  ApiTags,
-} from "@nestjs/swagger";
+  ApiTags, ApiParam } from "@nestjs/swagger";
+import { DEMO_IDS } from "@common/demo/demo-ids";
 import {
   AuthenticatedUser,
   CurrentUser,
@@ -85,6 +85,7 @@ export class StudentsController {
   }
 
   @Get(":id")
+  @ApiParam({ name: "id", example: DEMO_IDS.ESTUDIANTE_1 })
   @Header("Cache-Control", "no-store")
   @ApiOperation({ summary: "Consultar expediente descifrado en memoria" })
   @ApiResponse({ status: 200, description: "Expediente descifrado." })

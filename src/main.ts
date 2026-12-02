@@ -1,9 +1,10 @@
 import { NestFactory } from "@nestjs/core";
 import { ValidationPipe, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { SwaggerModule, DocumentBuilder } from "@nestjs/swagger";
+import { SwaggerModule } from "@nestjs/swagger";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { AppModule } from "./app.module";
+import { buildSwaggerDocument } from "./swagger";
 import { AllExceptionsFilter } from "@common/filters/all-exceptions.filter";
 import { LoggingInterceptor } from "@common/interceptors/logging.interceptor";
 import { TransformInterceptor } from "@common/interceptors/transform.interceptor";
@@ -69,16 +70,13 @@ async function bootstrap() {
     new TransformInterceptor(),
   );
 
-  // 7. Documentación OpenAPI / Swagger (desactivada por defecto en producción)
+  // 7. Documentación OpenAPI / Swagger (desactivada por defecto en producción).
+  // El documento se genera en la primera visita (fábrica perezosa), cuando los
+  // datos de prueba (DEV_SEED_DATA) ya están cargados, para que los ejemplos
+  // apunten a ellos.
   if (swaggerEnabled) {
-    const swaggerConfig = new DocumentBuilder()
-      .setTitle("Backend API Core")
-      .setDescription("Servicio base API en NestJS con arquitectura limpia")
-      .setVersion("1.0.0")
-      .build();
-
-    const document = SwaggerModule.createDocument(app, swaggerConfig);
-    SwaggerModule.setup(`${apiPrefix}/docs`, app, document, {
+    let document: ReturnType<typeof buildSwaggerDocument> | undefined;
+    SwaggerModule.setup(`${apiPrefix}/docs`, app, () => (document ??= buildSwaggerDocument(app)), {
       swaggerOptions: {
         persistAuthorization: true,
         docExpansion: "none",

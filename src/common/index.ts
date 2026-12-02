@@ -33,7 +33,6 @@ export * from "./ports/event-dispatcher.port";
 export * from "./ports/telemetry-ingestion.port";
 export * from "./ports/custody-fsm.port";
 export * from "./ports/notification-sender.port";
-export * from "./ports/billing-isolation.port";
 
 // Crypto
 export * from "./crypto/aes-encryption.service";
@@ -65,4 +64,3 @@ export * from "./ports/event-dispatcher.port";
 export * from "./ports/telemetry-ingestion.port";
 export * from "./ports/custody-fsm.port";
 export * from "./ports/notification-sender.port";
-export * from "./ports/billing-isolation.port";

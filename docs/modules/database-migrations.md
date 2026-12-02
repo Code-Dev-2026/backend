@@ -45,7 +45,7 @@ Proveer la capa de persistencia relacional y geoespacial de **Camino Seguro** so
 
 Adicionalmente, `V010` ejecuta `REVOKE CREATE ON SCHEMA public FROM PUBLIC`, `REVOKE ALL ON SCHEMA public FROM PUBLIC` y `REVOKE ALL ON SCHEMA billing FROM PUBLIC`.
 
-> **Nota sobre RLS:** Aunque el archivo se llama `V010__security_rls_and_permissions.sql`, en el alcance de Issue #2 implementa propiedad DDL, revocación pública y permisos por rol; **no** declara políticas `ROW LEVEL SECURITY` (`ENABLE ROW LEVEL SECURITY` / `CREATE POLICY`), las cuales corresponden a la fase de hardening posterior (Sprint 4 / Issue #19).
+> **Nota sobre RLS:** Aunque el archivo se llama `V010__security_rls_and_permissions.sql`, en el alcance de Issue #2 implementa propiedad DDL, revocación pública y permisos por rol; **no** declara políticas `ROW LEVEL SECURITY` (`ENABLE ROW LEVEL SECURITY` / `CREATE POLICY`), las cuales corresponden a la fase de hardening posterior (Sprint 4 / Issue #19). **Actualización:** las políticas RLS se implementaron en `V022__row_level_security_policies.sql`; ver [security-rls-hardening.md](security-rls-hardening.md).
 
 ---
 

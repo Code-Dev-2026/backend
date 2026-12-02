@@ -1,8 +1,8 @@
-# Matriz de Trazabilidad — Issues #1 a #18
+# Matriz de Trazabilidad — Issues #1 a #19
 
-Trazabilidad entre los issues implementados (Sprints 0, 1, 2, issues #12–#16 del Sprint 3 e issues #17–#18 del Sprint 4), los módulos del backend y su documentación técnica.
+Trazabilidad entre los issues implementados (Sprints 0, 1, 2, issues #12–#16 del Sprint 3 e issues #17–#19 del Sprint 4), los módulos del backend y su documentación técnica.
 
-> **Fuera de alcance:** el issue `#19` (y posteriores) no forma parte de esta entrega documental.
+> **Fuera de alcance:** el issue `#20` (y posteriores) no forma parte de esta entrega documental.
 
 ## Tabla Issue → Módulo → Documento
 
@@ -26,6 +26,7 @@ Trazabilidad entre los issues implementados (Sprints 0, 1, 2, issues #12–#16 d
 | `#16` | Sprint 3 | Sincronización offline idempotente para dispositivos móviles de monitores | `src/modules/offline/`, `src/config/env.validation.ts`, `.env.example` | [offline-sync.md](modules/offline-sync.md), [README.md](../README.md) | Documentado |
 | `#17` | Sprint 4 | Bitácora forense encadenada SHA-256 e inmutabilidad WORM | `src/modules/audit/`, `src/common/database/`, `src/common/interceptors/transform.interceptor.ts`, `src/config/env.validation.ts`, `.env.example`, `db/migrations/V020`, `db/scripts/test-forensic-audit.sql` | [forensic-audit.md](modules/forensic-audit.md), [ADR-002](adr/ADR-002-inmutabilidad-criptografica-worm.md), [README.md](../README.md) | Documentado |
 | `#18` | Sprint 4 | Facturación, cartera y pagos desacoplados con inmunidad operativa | `src/modules/billing/`, `src/config/env.validation.ts`, `.env.example`, `db/migrations/V021` | [billing.md](modules/billing.md), [README.md](../README.md) | Documentado |
+| `#19` | Sprint 4 | Row-Level Security y hardening de privilegios mínimos ASVS L2 | `db/migrations/V022`, `src/common/database/`, `src/common/security/`, `src/common/filters/all-exceptions.filter.ts`, `src/main.ts`, `src/app.module.ts`, repositorios `infrastructure/postgres-*` (pool contextualizado), `src/config/env.validation.ts`, `.env.example` | [security-rls-hardening.md](modules/security-rls-hardening.md), [README.md](../README.md) | Documentado |
 
 ---
 

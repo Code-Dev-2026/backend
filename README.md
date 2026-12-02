@@ -4,7 +4,7 @@ Backend del sistema **Camino Seguro**, plataforma de control de custodia física
 
 Construido con **NestJS 10**, **TypeScript (modo estricto)** y **PostgreSQL 16 + PostGIS 3.4**, bajo **Arquitectura Hexagonal (Ports & Adapters)**, **Clean Architecture**, controles **OWASP ASVS L2** y cumplimiento de la **Ley Estatutaria 1581 de 2012** (Habeas Data).
 
-> Alcance actual de esta documentación: **Issues #1 a #18** (Sprints 0, 1, 2, issues #12–#16 del Sprint 3 e issues #17–#18 del Sprint 4). Los issues #19 en adelante se encuentran fuera del alcance de esta guía y se documentarán conforme se integren.
+> Alcance actual de esta documentación: **Issues #1 a #19** (Sprints 0, 1, 2, issues #12–#16 del Sprint 3 e issues #17–#19 del Sprint 4). Los issues #20 en adelante se encuentran fuera del alcance de esta guía y se documentarán conforme se integren.
 
 ---
 
@@ -54,7 +54,12 @@ La validación al arranque se ejecuta con Joi en `src/config/env.validation.ts`.
 | `NODE_ENV` | Sí | `development` | Entorno (`development`, `production`, `test`) |
 | `PORT` | Sí | `3000` | Puerto HTTP del servidor NestJS |
 | `API_PREFIX` | Sí | `api/v1` | Prefijo global de rutas REST y Swagger |
-| `CORS_ALLOWED_ORIGINS` | Sí | `http://localhost:3000,http://localhost:5173` | Orígenes permitidos por CORS (separados por coma) |
+| `CORS_ALLOWED_ORIGINS` | Sí | `http://localhost:3000,http://localhost:5173` | Lista blanca exacta de orígenes CORS (separados por coma; `*` se descarta) |
+| `TRUST_PROXY` | Sí | `0` | Saltos de proxy de confianza para IP real (bitácora y rate limiting, `Issue #19`) |
+| `HTTP_BODY_LIMIT` | Sí | `100kb` | Tamaño máximo de cuerpos JSON / urlencoded (exceso → `413`) |
+| `RATE_LIMIT_TTL_MS` / `RATE_LIMIT_MAX` | Sí | `60000` / `120` | Rate limiting global por usuario autenticado o por IP |
+| `AUTH_RATE_LIMIT_MAX` | Sí | `10` | Límite contra fuerza bruta en `/auth/*` por ventana |
+| `SWAGGER_ENABLED` | Sí *(vacío)* | activo salvo en producción | Expone la documentación en `/api/v1/docs` |
 | `DB_HOST` | Sí | `localhost` | Host de PostgreSQL 16 + PostGIS |
 | `DB_PORT` | Sí | `5432` | Puerto de PostgreSQL |
 | `DB_NAME` | Sí | `camino_seguro_db` | Nombre de la base de datos |
@@ -216,8 +221,8 @@ npm run start:dev
 │   ├── docker-compose.yml                # PostgreSQL 16 + PostGIS 3.4 y Mosquitto 2.0 mTLS (perfil mqtt)
 │   ├── migrations/
 │   │   ├── V001__...sql .. V010__...sql  # DDL fundacional (Issue #2)
-│   │   ├── V011__...sql .. V021__...sql  # Migraciones incrementales (Sprints 1 a 4)
-│   │   └── undo/                         # Scripts reversibles U013 a U021
+│   │   ├── V011__...sql .. V022__...sql  # Migraciones incrementales (Sprints 1 a 4)
+│   │   └── undo/                         # Scripts reversibles U013 a U022
 │   └── scripts/
 │       ├── verify-migrations.ps1         # Verificador de migraciones (Windows PowerShell)
 │       ├── verify-migrations.sh          # Verificador de migraciones (Linux/CI)
@@ -233,12 +238,12 @@ npm run start:dev
 │   ├── modules/                          # Documentación técnica por módulo implementado
 │   └── traceability.md                   # Matriz de trazabilidad Issue → Módulo → Documento
 ├── src/
-│   ├── main.ts                           # Bootstrap (SanitizingLogger, Helmet, CORS, Swagger)
+│   ├── main.ts                           # Bootstrap (SanitizingLogger, hardening HTTP, Swagger)
 │   ├── app.module.ts                     # Orquestación de ConfigModule, CryptoModule y módulos
 │   ├── config/env.validation.ts          # Esquema Joi de variables de entorno
 │   ├── common/
 │   │   ├── crypto/                       # AES-256-GCM, Blind Index HMAC, HashService, Vault
-│   │   ├── database/                     # Contexto de identidad hacia la sesión de PostgreSQL (Issue #17)
+│   │   ├── database/                     # Contexto de identidad hacia PostgreSQL (bitácora #17 y RLS #19)
 │   │   ├── decorators/                   # @CurrentUser, @Roles, @Public, @IdempotencyKey
 │   │   ├── enums/                        # RoleEnum, CustodyStateEnum, TripStateEnum, AuditActionEnum
 │   │   ├── filters/                      # AllExceptionsFilter (sanitización de PII)
@@ -246,7 +251,7 @@ npm run start:dev
 │   │   ├── interceptors/                 # LoggingInterceptor, TransformInterceptor
 │   │   ├── pipes/                        # ParseUUIDv7Pipe
 │   │   ├── ports/                        # 7 puertos hexagonales (IRepository, ICryptoVaultPort, etc.)
-│   │   ├── security/                     # pii-sanitizer, SanitizingLogger
+│   │   ├── security/                     # pii-sanitizer, SanitizingLogger, hardening HTTP y rate limiting (Issue #19)
 │   │   └── utils/                        # Generador uuidv7() RFC 9562
 │   └── modules/
 │       ├── auth/                         # Issue #3: JWT, rotación, RBAC, MFA
@@ -297,6 +302,7 @@ npm run start:dev
   - [Sincronización offline idempotente para monitoras](docs/modules/offline-sync.md)
   - [Bitácora forense encadenada SHA-256 y constancias periciales](docs/modules/forensic-audit.md)
   - [Facturación, cartera y pagos con inmunidad operativa](docs/modules/billing.md)
+  - [Row-Level Security y hardening ASVS L2](docs/modules/security-rls-hardening.md)
 - **Gobernanza y flujo de trabajo:**
   - Política de seguridad: [SECURITY.md](SECURITY.md)
   - Guía de contribución: [CONTRIBUTING.md](CONTRIBUTING.md)
